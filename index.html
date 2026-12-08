@@ -1264,7 +1264,12 @@ async function lookupDiscogs(code){
 }
 
 async function lookupMusicBrainz(code){
-  const s=await fetch(`https://musicbrainz.org/ws/2/release/?query=barcode:${encodeURIComponent(code)}&fmt=json&limit=5`);
+  // Barcode mit und ohne führende Null suchen (UPC-12 vs. EAN-13)
+  const core=code.replace(/^0+/,'');
+  const q=[core,'0'+core,'00'+core].filter(c=>c.length>=8&&c.length<=14).map(c=>'barcode:'+c).join(' OR ');
+  const url=`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(q)}&fmt=json&limit=5`;
+  let s=await fetch(url);
+  if(s.status===503){await sleep(1500);s=await fetch(url);} // MusicBrainz erlaubt ca. 1 Anfrage pro Sekunde
   if(!s.ok)return null;
   const sd=await s.json();
   const r=sd.releases&&sd.releases[0]; if(!r)return null;
