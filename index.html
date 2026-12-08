@@ -514,6 +514,7 @@ body{padding-bottom:env(safe-area-inset-bottom);}
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="coverProgressBar"></div></div>
     <button class="btn-cover-import" id="btnCoverImport" onclick="startCoverImport()">🖼 Fehlende Cover suchen</button>
+    <button class="btn-cover-import" id="btnClzImport" onclick="startClzCoverImport()" style="margin-top:8px">💿 CLZ-Cover übernehmen</button>
     <button class="btn-cover-stop" id="btnCoverStop" onclick="stopCoverImport()">⏹ Stoppen</button>
     <div class="cover-import-log" id="coverLog">Warte auf Start…</div>
     <button class="btn-export-fmt" style="margin-top:10px;width:100%" onclick="toggleMissingCovers()">📋 Alben ohne Cover anzeigen (<span id="missingCount">…</span>)</button>
@@ -1709,6 +1710,44 @@ async function startCoverImport(){
   document.getElementById('coverProgressText').textContent = (coverImportStop ? 'Gestoppt – ' : 'Fertig – ') + found + ' Cover gefunden, ' + missing + ' ohne Treffer';
   filterAndRender();
   renderMissingCovers();
+}
+
+async function startClzCoverImport(){
+  if(!isLoggedIn()){ alert('Bitte zuerst als Owner einloggen.'); return; }
+  if(coverImportRunning) return;
+  const log=document.getElementById('coverLog');
+  let map;
+  try{ map=await (await fetch('covers/clz-assign.json',{cache:'no-store'})).json(); }
+  catch(e){ log.innerHTML='✗ Zuordnung nicht ladbar: '+escHtml(e.message); return; }
+  const covers=JSON.parse(localStorage.getItem('patCovers')||'{}');
+  const todo=RAW.filter(a=>a.dbId && map[a.dbId] && !(a.cover||covers[coverKey(a)]));
+  coverImportRunning=true; coverImportStop=false;
+  document.getElementById('btnClzImport').disabled=true;
+  document.getElementById('btnCoverImport').disabled=true;
+  document.getElementById('btnCoverStop').style.display='block';
+  log.innerHTML=todo.length?todo.length+' CLZ-Cover werden übernommen…':'Keine passenden Alben ohne Cover gefunden.';
+  const base=location.origin+location.pathname.replace(/[^/]*$/,'')+'covers/clz/';
+  let done=0,ok=0,err=0;
+  updateCoverProgress(0,todo.length,0,0);
+  for(const a of todo){
+    if(coverImportStop) break;
+    const url=base+encodeURIComponent(map[a.dbId]);
+    try{
+      await updateAlbumCover(a.dbId,url);
+      a.cover=url; covers[coverKey(a)]=url; ok++;
+      log.innerHTML='✓ '+escHtml(a.artist+' – '+a.title)+'<br>'+log.innerHTML;
+    }catch(e){
+      err++; log.innerHTML='✗ '+escHtml(a.artist+' – '+a.title)+': '+escHtml(e.message)+'<br>'+log.innerHTML;
+    }
+    done++; updateCoverProgress(done,todo.length,ok,err);
+  }
+  localStorage.setItem('patCovers',JSON.stringify(covers));
+  coverImportRunning=false;
+  document.getElementById('btnClzImport').disabled=false;
+  document.getElementById('btnCoverImport').disabled=false;
+  document.getElementById('btnCoverStop').style.display='none';
+  document.getElementById('coverProgressText').textContent='CLZ fertig – '+ok+' Cover übernommen'+(err?', '+err+' Fehler':'');
+  filterAndRender(); renderMissingCovers();
 }
 
 function stopCoverImport(){
