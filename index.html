@@ -1274,6 +1274,7 @@ async function lookupMusicBrainz(code){
   const sd=await s.json();
   const r=sd.releases&&sd.releases[0]; if(!r)return null;
   let rel=r;
+  await sleep(1100);
   try{const rr=await fetch(`https://musicbrainz.org/ws/2/release/${r.id}?inc=recordings+artist-credits+labels&fmt=json`);if(rr.ok)rel=await rr.json();}catch(e){}
   const artist=cleanArtist((rel['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim());
   const media=rel.media||[];
