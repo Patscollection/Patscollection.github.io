@@ -1255,7 +1255,12 @@ function cleanArtist(n){
   n=String(n||'').replace(/\s*\(\d+\)$/,'').replace(/\*$/,'').trim();
   // Discogs "Beatles, The" → "The Beatles"
   const m=n.match(/^(.*),\s*(The|Die|Les|La|Le)$/i); if(m)n=m[2]+' '+m[1];
-  return ARTIST_FIXES[n.toLowerCase()]||n;
+  n=ARTIST_FIXES[n.toLowerCase()]||n;
+  // Schreibweise aus der eigenen Sammlung übernehmen (z. B. "The Beatles" → "Beatles")
+  const key=x=>x.toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9äöüéèà]/g,'');
+  const k=key(n);
+  const own=RAW.find(a=>key(a.artist)===k);
+  return own?own.artist:n;
 }
 function sortName(n){return n.replace(/^(The|Die|Les)\s+/i,'');}
 function normCode(c){return String(c||'').replace(/\D/g,'').replace(/^0+/,'');}
