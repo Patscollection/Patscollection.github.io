@@ -298,6 +298,10 @@ table.tracks tr:hover td{background:var(--surface2);}
 .tab-bar{padding-top:env(safe-area-inset-top);}
 body{padding-bottom:env(safe-area-inset-bottom);}
 .btn-add-confirm:disabled{opacity:.6;}
+.missing-list{display:none;max-height:320px;overflow-y:auto;margin-top:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);}
+.missing-row{padding:10px 12px;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer;}
+.missing-row span{color:var(--muted);font-size:12px;}
+.missing-row:active{background:var(--surface);}
 </style>
 </head>
 <body>
@@ -509,9 +513,11 @@ body{padding-bottom:env(safe-area-inset-bottom);}
       <span id="coverProgressPct">0%</span>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="coverProgressBar"></div></div>
-    <button class="btn-cover-import" id="btnCoverImport" onclick="startCoverImport()">🖼 Alle Cover laden</button>
+    <button class="btn-cover-import" id="btnCoverImport" onclick="startCoverImport()">🖼 Fehlende Cover suchen</button>
     <button class="btn-cover-stop" id="btnCoverStop" onclick="stopCoverImport()">⏹ Stoppen</button>
     <div class="cover-import-log" id="coverLog">Warte auf Start…</div>
+    <button class="btn-export-fmt" style="margin-top:10px;width:100%" onclick="toggleMissingCovers()">📋 Alben ohne Cover anzeigen (<span id="missingCount">…</span>)</button>
+    <div id="missingCovers" class="missing-list"></div>
   </div>
 
   <!-- Export -->
@@ -1064,19 +1070,18 @@ function clearEditCover(){
 }
 
 async function fetchDiscogscover(){
-  const artist = document.getElementById('editArtist').value;
-  const title = document.getElementById('editTitle').value;
+  const a={artist:document.getElementById('editArtist').value, title:document.getElementById('editTitle').value};
+  const g=(window._groupData||[]).find(x=>x.artist===editArtistName);
+  const orig=g&&g.albums[editAlbumIdx]; if(orig&&orig.upc) a.upc=orig.upc;
+  const btn=event&&event.target; if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Suche…';}
   try{
-    const resp = await discogsFetch({release_title:title, artist, per_page:1, type:'release'});
-    const data = await resp.json();
-    if(data.results&&data.results[0]){
-      const img = data.results[0].cover_image||data.results[0].thumb||'';
-      if(img&&!img.includes('spacer')){
-        editCoverDataUrl = img;
-        document.getElementById('editCoverPreview').innerHTML=`<img src="${img}">`;
-      } else { alert('Kein Cover gefunden.'); }
-    } else { alert('Kein Ergebnis auf Discogs.'); }
+    const hit=await findCover(a);
+    if(hit){
+      editCoverDataUrl = hit.img;
+      document.getElementById('editCoverPreview').innerHTML=`<img src="${escHtml(hit.img)}">`;
+    } else alert('Kein Cover gefunden – du kannst ein Foto der Hülle als Cover verwenden.');
   }catch(e){alert('Fehler: '+e.message);}
+  if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;}
 }
 
 async function saveEdit(){
@@ -1597,6 +1602,62 @@ function coverKey(a){
   return (a.artist + '|' + a.title).toLowerCase().replace(/[^a-z0-9|]/g,'').slice(0,80);
 }
 
+// ── COVER-SUCHE (mehrere Wege, damit möglichst wenige leer bleiben) ──
+function cleanTitle(t){
+  return String(t||'')
+    .replace(/\s*[\(\[][^\)\]]*(remaster|deluxe|edition|expanded|anniversary|version|bonus|reissue|mono|stereo|live|disc|cd|lp)[^\)\]]*[\)\]]/ig,'')
+    .replace(/\s*[\(\[][^\)\]]*[\)\]]\s*$/,'')
+    .trim();
+}
+function goodImg(u){ return u && !/spacer/.test(u) ? u : ''; }
+
+async function discogsCoverSearch(params){
+  for(let attempt=0; attempt<3; attempt++){
+    const resp = await discogsFetch({...params, per_page:5, type:'release'});
+    if(resp.status===429){ await sleep(10000); continue; }
+    if(!resp.ok) return '';
+    const data = await resp.json();
+    for(const r of (data.results||[])){ const img=goodImg(r.cover_image||r.thumb); if(img) return img; }
+    return '';
+  }
+  return '';
+}
+
+async function mbCoverSearch(a){
+  const isVarious=/^various/i.test(a.artist);
+  const q='release:"'+cleanTitle(a.title).replace(/"/g,'')+'"'+(isVarious?'':' AND artist:"'+a.artist.replace(/"/g,'')+'"');
+  const r=await fetch('https://musicbrainz.org/ws/2/release-group/?query='+encodeURIComponent(q)+'&fmt=json&limit=3');
+  if(!r.ok) return '';
+  const j=await r.json();
+  for(const g of (j['release-groups']||[])){
+    if((g.score||0)<85) continue;
+    try{
+      const c=await fetch('https://coverartarchive.org/release-group/'+g.id);
+      if(c.ok){ const cj=await c.json(); const im=(cj.images||[]).find(x=>x.front)||(cj.images||[])[0]; if(im) return (im.thumbnails&&(im.thumbnails['500']||im.thumbnails.large))||im.image||''; }
+    }catch(e){}
+  }
+  return '';
+}
+
+// Sucht ein Cover: Barcode → Künstler+Titel → bereinigter Titel → nur Titel (Sampler) → MusicBrainz
+async function findCover(a){
+  const isVarious=/^various/i.test(a.artist||'');
+  const tries=[];
+  if(a.upc) tries.push({barcode:a.upc});
+  if(!isVarious) tries.push({release_title:a.title, artist:a.artist});
+  const ct=cleanTitle(a.title);
+  if(ct && ct!==a.title && !isVarious) tries.push({release_title:ct, artist:a.artist});
+  if(isVarious) tries.push({release_title:ct||a.title});
+  else tries.push({q:a.artist+' '+(ct||a.title)});
+  for(const p of tries){
+    const img=await discogsCoverSearch(p);
+    if(img) return {img, via:'Discogs'};
+    await sleep(1100);
+  }
+  try{ const img=await mbCoverSearch(a); if(img) return {img, via:'MusicBrainz'}; }catch(e){}
+  return null;
+}
+
 async function startCoverImport(){
   if(!isLoggedIn()){
     alert('Bitte zuerst als Owner einloggen — sonst werden gefundene Cover nicht dauerhaft gespeichert.');
@@ -1605,93 +1666,82 @@ async function startCoverImport(){
   if(coverImportRunning) return;
   coverImportRunning = true;
   coverImportStop = false;
-
   document.getElementById('btnCoverImport').disabled = true;
   document.getElementById('btnCoverStop').style.display = 'block';
 
   const covers = JSON.parse(localStorage.getItem('patCovers') || '{}');
-  const total = RAW.length;
-  let done = 0;
-  let found = 0;
-  let skipped = 0;
+  const todo = RAW.filter(a => !(a.cover || covers[coverKey(a)]));
+  const total = todo.length;
+  let done = 0, found = 0, missing = 0;
   const log = document.getElementById('coverLog');
+  log.innerHTML = total ? `${total} Alben ohne Cover werden gesucht…` : 'Alle Alben haben bereits ein Cover.';
+  function addLog(msg){ log.innerHTML = msg + '<br>' + log.innerHTML; }
+  updateCoverProgress(0, total, 0, 0);
 
-  function addLog(msg){
-    log.innerHTML = msg + '<br>' + log.innerHTML;
-  }
-
-  for(const a of RAW){
+  for(const a of todo){
     if(coverImportStop) break;
-
-    const key = coverKey(a);
-
-    // Skip if already have cover
-    if(covers[key] || a.cover){
-      skipped++;
-      done++;
-      updateCoverProgress(done, total, found, skipped);
-      continue;
-    }
-
     try{
-      const resp = await discogsFetch({release_title:a.title, artist:a.artist, per_page:1, type:'release'});
-
-      // Handle rate limiting
-      if(resp.status === 429){
-        addLog('Rate limit – warte 10 Sek…');
-        await sleep(10000);
-        continue;
-      }
-
-      const data = await resp.json();
-      if(data.results && data.results.length > 0){
-        const img = data.results[0].cover_image || data.results[0].thumb || '';
-        if(img && !img.includes('spacer')){
-          if(a.dbId){
-            await updateAlbumCover(a.dbId, img);
-          }
-          covers[key] = img;
-          a.cover = img;
-          found++;
-          addLog('✓ ' + a.artist + ' – ' + a.title);
-        }
+      const hit = await findCover(a);
+      if(hit){
+        if(a.dbId) await updateAlbumCover(a.dbId, hit.img);
+        covers[coverKey(a)] = hit.img;
+        a.cover = hit.img;
+        found++;
+        addLog('✓ ' + escHtml(a.artist + ' – ' + a.title) + ' (' + hit.via + ')');
+      } else {
+        missing++;
+        addLog('✗ kein Cover: ' + escHtml(a.artist + ' – ' + a.title));
       }
     } catch(e){
-      addLog('✗ Fehler: ' + a.artist + ' – ' + a.title + ': ' + e.message);
+      missing++;
+      addLog('✗ Fehler: ' + escHtml(a.artist + ' – ' + a.title) + ': ' + escHtml(e.message));
     }
-
     done++;
-    updateCoverProgress(done, total, found, skipped);
-
-    // Save every 20 entries
-    if(done % 20 === 0){
-      localStorage.setItem('patCovers', JSON.stringify(covers));
-    }
-
-    // Rate limit: 1 req/sec
+    updateCoverProgress(done, total, found, missing);
+    if(done % 20 === 0) localStorage.setItem('patCovers', JSON.stringify(covers));
     await sleep(1100);
   }
 
-  // Final save
   localStorage.setItem('patCovers', JSON.stringify(covers));
   coverImportRunning = false;
   document.getElementById('btnCoverImport').disabled = false;
   document.getElementById('btnCoverStop').style.display = 'none';
-  document.getElementById('coverProgressText').textContent = coverImportStop ? 'Gestoppt – ' + found + ' Cover gefunden' : 'Fertig! ' + found + ' Cover geladen';
+  document.getElementById('coverProgressText').textContent = (coverImportStop ? 'Gestoppt – ' : 'Fertig – ') + found + ' Cover gefunden, ' + missing + ' ohne Treffer';
   filterAndRender();
+  renderMissingCovers();
 }
 
 function stopCoverImport(){
   coverImportStop = true;
   document.getElementById('btnCoverStop').style.display = 'none';
-  document.getElementById('btnCoverImport').disabled = false;
 }
 
-function updateCoverProgress(done, total, found, skipped){
-  const pct = Math.round(done / total * 100);
+function updateCoverProgress(done, total, found, missing){
+  const pct = total ? Math.round(done / total * 100) : 100;
   document.getElementById('coverProgressBar').style.width = pct + '%';
   document.getElementById('coverProgressPct').textContent = pct + '%';
-  document.getElementById('coverProgressText').textContent = done + ' / ' + total + ' · ' + found + ' Cover · ' + skipped + ' übersprungen';
+  document.getElementById('coverProgressText').textContent = done + ' / ' + total + ' · ' + found + ' gefunden · ' + missing + ' ohne Treffer';
+}
+
+// Liste der Alben ohne Cover: antippen öffnet "Bearbeiten" (Foto oder Discogs-Suche)
+function renderMissingCovers(){
+  const box=document.getElementById('missingCovers'); if(!box) return;
+  const list=RAW.filter(a=>!a.cover).sort((x,y)=>(x.artistSort||x.artist).localeCompare(y.artistSort||y.artist));
+  document.getElementById('missingCount').textContent=list.length;
+  box.innerHTML=list.slice(0,400).map(a=>`<div class="missing-row" onclick="openEditFor(${RAW.indexOf(a)})">${escHtml(a.artist)} – ${escHtml(a.title)} <span>${escHtml(fmtShort(a.format)||'')}</span></div>`).join('')+(list.length>400?`<div class="missing-row">… und ${list.length-400} weitere</div>`:'');
+}
+function toggleMissingCovers(){
+  const box=document.getElementById('missingCovers');
+  box.style.display=box.style.display==='block'?'none':'block';
+  if(box.style.display==='block') renderMissingCovers();
+}
+function openEditFor(rawIdx){
+  const a=RAW[rawIdx]; if(!a) return;
+  const g=(window._groupData||[]).find(x=>x.artist===a.artist);
+  if(g && g.albums.indexOf(a)>=0) return openEdit(a.artist, g.albums.indexOf(a));
+  // Album ist durch Suche/Filter ausgeblendet: vorübergehend eigene Gruppe
+  window._groupData=[{artist:a.artist, artistSort:a.artistSort, albums:[a]}].concat(window._groupData||[]);
+  openEdit(a.artist, 0);
 }
 
 function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
@@ -1725,6 +1775,7 @@ async function init(){
   filterAndRender();
   updateAuthUI();
   syncLocalEntries();
+  renderMissingCovers();
   overlay.classList.add('hidden');
   setTimeout(()=>overlay.remove(),300);
 }
