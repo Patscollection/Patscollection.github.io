@@ -52,7 +52,7 @@ p{margin:.4rem 0}
 .seg button{flex:1 1 6rem;font-size:.95rem!important;min-width:0;padding:.4rem .3rem!important;overflow-wrap:break-word;hyphens:auto;min-height:3rem;padding:.4rem .6rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);font-weight:700;font-size:1rem}
 .seg button[aria-pressed=true]{background:var(--b);border-color:#fff;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .seg button[aria-pressed=true]::before{content:"✓ "}
-label.lbl{display:block;font-weight:800;margin-top:.6rem}
+span.lbl,label.lbl{display:block;font-weight:800;margin-top:.6rem}
 .pl{border-left:.6rem solid var(--pc);}
 .pl .top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .pl input[type=text]{order:3;flex:1 1 100%;width:100%;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);padding:.4rem .8rem;font-size:1.15rem;min-width:0}
@@ -848,7 +848,7 @@ function screenSetup(){
   SETUP={players:lastPlayers().map(p=>({...p})),settings:defaultSettings(),removed:null};
   topInfo(tp('setup'));render(drawSetup);
 }
-function seg(id,cur,opts){return `<div class="seg" role="group" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
+function seg(id,cur,opts){return `<div class="seg" role="group" id="${id}" aria-labelledby="${id}-l">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function estMin(len,n){const L=LENGTHS[len];return Math.round(((L.q+L.f)*n*(n>1?55:40))/60)}
 function drawSetup(){
   const S=SETUP;const n=S.players.length;
@@ -858,14 +858,14 @@ function drawSetup(){
     <div class="top"><button class="emoji" data-em="${i}" aria-label="${esc(tp('emojiBtn'))}: ${p.emoji}">${p.emoji}</button>
     <label class="sr" for="nm${i}">${t('name')} ${i+1}</label><input type="text" id="nm${i}" data-nm="${i}" value="${esc(p.name)}" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16">
     ${n>1?`<button class="iconbtn" data-rm="${i}" aria-label="${esc(tp('remove'))}: ${esc(p.name)}">✕</button>`:''}</div>
-    <label class="lbl">${t('level')}</label>${seg('lv'+i,p.level,[['locker',t('lv_locker')],['kenner',t('lv_kenner')],['profi',t('lv_profi')]])}
+    <span class="lbl" id="lv${i}-l">${t('level')}</span>${seg('lv'+i,p.level,[['locker',t('lv_locker')],['kenner',t('lv_kenner')],['profi',t('lv_profi')]])}
     <label class="chk"><input type="checkbox" data-col="${i}" ${p.collector?'checked':''}> ${t('collector')}</label>
   </div>`).join('')}
   <p class="muted"><small>${t('collectorHint')}</small></p>
   ${n<4?`<button class="btn ghost" id="bAdd">${t('addPlayer')}</button>`:''}
-  <h3>${t('length')}</h3>${seg('len',S.settings.len,[['kurz',t('len_kurz')],['normal',t('len_normal')],['lang',t('len_lang')]])}
+  <h3 id="len-l">${t('length')}</h3>${seg('len',S.settings.len,[['kurz',t('len_kurz')],['normal',t('len_normal')],['lang',t('len_lang')]])}
   <p class="muted" id="lenInfo">${t('lenInfo',{q:LENGTHS[S.settings.len].q,m:estMin(S.settings.len,n)})}</p>
-  <h3>${t('timer')}</h3>${seg('tim',S.settings.timer,[[30,t('t30')],[20,t('t20')],[0,t('t0')]])}
+  <h3 id="tim-l">${t('timer')}</h3>${seg('tim',S.settings.timer,[[30,t('t30')],[20,t('t20')],[0,t('t0')]])}
   <details><summary>${t('more')}</summary>
    <label class="chk"><input type="checkbox" id="oCov" ${S.settings.cover?'checked':''}> ${t('optCover')}</label>
    <label class="chk"><input type="checkbox" id="oAud" ${S.settings.audio?'checked':''}> ${t('optAudio')}</label></details>
@@ -901,8 +901,8 @@ function screenSolo(){
     const daily=JSON.parse(localStorage.getItem('jj_daily')||'{}');
     app.innerHTML=`<h2>${t('soloTitle')}</h2>
     <div class="card pl" style="--pc:${PCOLORS[0]}"><div class="top"><button class="emoji" id="sEm" aria-label="${esc(tp('emojiBtn'))}">${SOLO.emoji}</button><label class="sr" for="sNm">${t('name')}</label><input type="text" id="sNm" value="${esc(SOLO.name)}" autocapitalize="words" maxlength="16"></div>
-    <label class="lbl">${t('level')}</label>${seg('sLv',SOLO.level,[['locker',t('lv_locker')],['kenner',t('lv_kenner')],['profi',t('lv_profi')]])}
-    <label class="lbl">${t('length')}</label>${seg('sLen',SOLO.len,[['kurz',t('len_kurz')],['normal',t('len_normal')],['lang',t('len_lang')]])}</div>
+    <span class="lbl" id="sLv-l">${t('level')}</span>${seg('sLv',SOLO.level,[['locker',t('lv_locker')],['kenner',t('lv_kenner')],['profi',t('lv_profi')]])}
+    <span class="lbl" id="sLen-l">${t('length')}</span>${seg('sLen',SOLO.len,[['kurz',t('len_kurz')],['normal',t('len_normal')],['lang',t('len_lang')]])}</div>
     <div class="card"><h3>🎯 ${t('m_classic')}</h3><p class="muted">${t('m_classic_d',{q:LENGTHS[SOLO.len].q+LENGTHS[SOLO.len].f})} ${t('hs',{n:getHs(hsKey('classic',SOLO.len,SOLO.level))})}</p><button class="btn" id="mC">▶ ${t('m_classic')}</button></div>
     <div class="card"><h3>❤️ ${t('m_survival')}</h3><p class="muted">${t('m_survival_d')} ${t('hs',{n:getHs(hsKey('survival',SOLO.level))})}</p><button class="btn" id="mS" style="background:var(--a)">▶ ${t('m_survival')}</button></div>
     <div class="card"><h3>📆 ${t('m_daily')}</h3><p class="muted">${t('m_daily_d')}${daily.d===todayKey()?' '+t('dailyDone',{s:daily.s}):''}</p>${daily.d===todayKey()?`<p style="font-size:1.5rem">${(daily.r||[]).map(x=>x?'🟩':'🟥').join('')}</p><p class="muted">${t('dailyLocked')}</p>`:`<button class="btn" id="mD" style="background:var(--c)">▶ ${t('m_daily')}</button>`}</div>
