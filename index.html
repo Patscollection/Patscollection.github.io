@@ -302,6 +302,35 @@ body{padding-bottom:env(safe-area-inset-bottom);}
 .missing-row{padding:10px 12px;border-bottom:1px solid var(--border);font-size:14px;cursor:pointer;}
 .missing-row span{color:var(--muted);font-size:12px;}
 .missing-row:active{background:var(--surface);}
+
+/* ── COVER-GALERIE ─────────────────────────────────── */
+.covers-view{display:none;padding-bottom:60px;}
+.covers-view.active{display:block;}
+.covers-header-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;position:sticky;top:41px;z-index:100;}
+.covers-top{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.covers-top .search-wrap input{padding:8px 12px 8px 32px;font-size:14px;}
+.covers-tools{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.covers-tools .filter-btn{padding:8px 13px;font-size:14px;}
+.covers-tools select.sort-sel{padding:8px 10px;font-size:14px;}
+.size-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:8px;font-size:18px;cursor:pointer;font-family:inherit;}
+.size-btn:active{background:var(--border);}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cv-size,120px),1fr));gap:6px;padding:10px;}
+.cv-tile{position:relative;aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:var(--surface2);cursor:pointer;box-shadow:0 1px 3px rgba(42,26,10,.25);transition:transform .15s,box-shadow .15s;}
+.cv-tile:hover{transform:scale(1.04);box-shadow:0 6px 16px rgba(42,26,10,.35);z-index:2;}
+.cv-tile img{width:100%;height:100%;object-fit:cover;display:block;}
+.cv-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 5px;background:linear-gradient(transparent,rgba(20,10,0,.85));color:#f4ede0;font-size:11px;line-height:1.25;opacity:0;transition:opacity .15s;pointer-events:none;}
+.cv-cap b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:14px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cv-cap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cv-tile:hover .cv-cap,.cover-grid.captions .cv-cap{opacity:1;}
+.cv-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;background:repeating-radial-gradient(circle at 50% 50%,#2a1a0a 0 2px,#3a2716 2px 4px);color:#f4ede0;}
+.cv-ph b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:15px;letter-spacing:.5px;line-height:1.1;}
+.cv-ph span{font-size:11px;opacity:.8;margin-top:3px;line-height:1.2;}
+.cv-ph i{font-style:normal;font-size:20px;margin-bottom:4px;opacity:.6;}
+.cv-fmt{position:absolute;top:4px;right:4px;font-size:9px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;color:#fff;opacity:.9;}
+.cover-grid.compact .cv-fmt,.cover-grid.compact .cv-cap{display:none;}
+.detail-cover{cursor:zoom-in;transition:width .2s,height .2s;}
+.detail-cover.big{width:100%;height:auto;float:none;margin:0 0 12px 0;cursor:zoom-out;}
+@media (max-width:600px){.tab-btn{font-size:14px;letter-spacing:.5px;padding:12px 2px;}.covers-tools{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px;}.covers-tools::-webkit-scrollbar{display:none;}.covers-tools>*{flex-shrink:0;}.cover-grid{gap:5px;padding:8px;}}
 </style>
 </head>
 <body>
@@ -315,6 +344,7 @@ body{padding-bottom:env(safe-area-inset-bottom);}
 <div class="tab-bar">
   <button class="tab-btn active" id="tabCollection" onclick="switchTab('collection')">🎵 Sammlung</button>
   <button class="tab-btn" id="tabRandom" onclick="switchTab('random')">🎲 Zufall</button>
+  <button class="tab-btn" id="tabCovers" onclick="switchTab('covers')">🖼 Cover</button>
   <button class="tab-btn" id="tabColored" onclick="switchTab('colored')">⚫ Vinyl</button>
   <button class="tab-btn" id="tabConcerts" onclick="switchTab('concerts')">🎤 Konzerte</button>
   <button class="tab-btn" id="tabAdd" onclick="switchTab('add')">➕ Neu</button>
@@ -380,6 +410,39 @@ body{padding-bottom:env(safe-area-inset-bottom);}
     </div>
     <div class="result-tracks" id="resultTracks"></div>
   </div>
+</div>
+
+<!-- COVER-GALERIE -->
+<div id="viewCovers" class="covers-view">
+  <div class="covers-header-bar">
+    <div class="covers-top">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="coversSearch" placeholder="Suche Künstler, Album…" autocomplete="off">
+      </div>
+      <div class="count-badge" id="coversCount"></div>
+    </div>
+    <div class="covers-tools">
+      <button class="filter-btn active" data-cvfmt="all">Alle</button>
+      <button class="filter-btn" data-cvfmt="Vinyl LP">Vinyl LP</button>
+      <button class="filter-btn" data-cvfmt="Vinyl Single">Single</button>
+      <button class="filter-btn" data-cvfmt="CD">CD</button>
+      <button class="filter-btn" data-cvfmt="DVD">DVD</button>
+      <button class="filter-btn" data-cvfmt="Box Set">Box</button>
+      <button class="filter-btn" id="cvMissingBtn" onclick="toggleCoversMissing()">Ohne Cover</button>
+      <select class="sort-sel" id="coversSort">
+        <option value="alpha">A–Z</option>
+        <option value="new">Zuletzt erfasst</option>
+        <option value="year">Jahr ↓</option>
+        <option value="yearasc">Jahr ↑</option>
+        <option value="random">Zufall</option>
+      </select>
+      <button class="filter-btn" id="cvCapBtn" onclick="toggleCoverCaptions()" title="Titel einblenden">Aa</button>
+      <button class="size-btn" onclick="changeCoverSize(-1)" title="Kleiner">−</button>
+      <button class="size-btn" onclick="changeCoverSize(1)" title="Grösser">+</button>
+    </div>
+  </div>
+  <div id="coverGrid" class="cover-grid"></div>
 </div>
 
 <!-- COLORED VINYL -->
@@ -775,18 +838,20 @@ function buildConcertMap(){
 function getConcertsForArtist(n){return CONCERT_MAP.get(n.toLowerCase().trim())||[];}
 
 // ── TABS ──────────────────────────────────────────────
-const TABS=['collection','random','colored','concerts','add','newentries'];
+const TABS=['collection','random','covers','colored','concerts','add','newentries'];
 function switchTab(tab){
   document.getElementById('viewCollection').style.display=tab==='collection'?'':'none';
   document.getElementById('viewRandom').classList.toggle('active',tab==='random');
+  document.getElementById('viewCovers').classList.toggle('active',tab==='covers');
   document.getElementById('viewColored').classList.toggle('active',tab==='colored');
   document.getElementById('viewConcerts').classList.toggle('active',tab==='concerts');
   document.getElementById('viewAdd').classList.toggle('active',tab==='add');
   document.getElementById('viewNewEntries').classList.toggle('active',tab==='newentries');
-  ['collection','random','colored','concerts','add'].forEach(t=>{
+  ['collection','random','covers','colored','concerts','add'].forEach(t=>{
     const el=document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1));
     if(el)el.classList.toggle('active',t===tab);
   });
+  if(tab==='covers')renderCovers();
   if(tab==='colored')renderColored();
   if(tab==='concerts')renderConcerts();
   if(tab==='newentries')renderNewEntries();
@@ -890,7 +955,7 @@ function renderList(groups){
     html+=`<div class="artist-block"${la}><div class="artist-header" onclick="toggleArtist(this)"><span class="artist-name">${escHtml(g.artist)}</span>${hasSeen?`<span class="badge-seen">✓ ${concerts.length}×</span>`:''}<span class="album-count">${cnt}</span><span class="chevron">▶</span></div><div class="album-list">`;
     for(let i=0;i<g.albums.length;i++){
       const a=g.albums[i];const fg=fmtGroup(a.format);const fc=fmtCls(fg);
-      const coverHtml=a.cover?`<img class="album-cover" src="${a.cover}" loading="lazy" onerror="this.style.display='none'">`:`<div class="cover-placeholder">♪</div>`;
+      const cv=coverOf(a);const coverHtml=cv?`<img class="album-cover" src="${cv}" loading="lazy" onerror="this.style.display='none'">`:`<div class="cover-placeholder">♪</div>`;
       const sp=a.special?`<span class="special-tag" title="${escHtml(a.special)}">✦ ${escHtml(a.special)}</span>`:'';
       html+=`<div class="album-row" onclick="showDetail(${i},'${escHtml(g.artist).replace(/'/g,"\\'")}')">${coverHtml}<div class="album-info"><div class="album-title">${escHtml(a.title)}</div><div class="album-meta"><span class="album-year">${a.year||'—'}</span><span class="fmt-badge fmt-${fc}">${escHtml(fmtShort(a.format))}</span>${sp}</div></div></div>`;
     }
@@ -909,7 +974,8 @@ function showDetail(idx,artistName){
   const a=group.albums[idx];if(!a)return;
   const fg=fmtGroup(a.format);const fc=fmtCls(fg);
   let html='<div class="detail-head">';
-  if(a.cover)html+=`<img class="detail-cover" src="${a.cover}" onerror="this.remove()">`;
+  const dcv=coverOf(a);
+  if(dcv)html+=`<img class="detail-cover" src="${dcv}" onclick="this.classList.toggle('big')" onerror="this.remove()">`;
   html+=`<div class="detail-artist-lbl">${escHtml(a.artist)}</div><div class="detail-title">${escHtml(a.title)}</div>`;
   html+=`<div class="detail-badges"><span class="album-year" style="font-size:12px">${a.year||'—'}</span><span class="fmt-badge fmt-${fc}">${escHtml(a.format)}</span>${a.isLive?'<span class="badge-live">Live</span>':''}${a.special?`<span class="special-tag" style="max-width:none">✦ ${escHtml(a.special)}</span>`:''}</div></div>`;
   const mi=[];if(a.labelNr)mi.push(['Label-Nr.',a.labelNr]);if(a.discs>1)mi.push(['Discs',a.discs]);if(a.upc)mi.push(['Barcode',a.upc]);
@@ -1786,6 +1852,82 @@ function openEditFor(rawIdx){
 
 function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
+// ── COVER-GALERIE ─────────────────────────────────────
+// CLZ-Ersatzcover (covers/clz-assign.json: dbId → Datei) gelten als Cover,
+// auch bevor «CLZ-Cover übernehmen» sie in die Datenbank geschrieben hat.
+let CLZ_MAP={};
+async function loadClzMap(){
+  try{ CLZ_MAP=await (await fetch('covers/clz-assign.json')).json(); }catch(e){ CLZ_MAP={}; }
+}
+function coverOf(a){
+  if(a.cover) return a.cover;
+  const f=a.dbId&&CLZ_MAP[a.dbId];
+  return f?'covers/clz/'+encodeURIComponent(f):'';
+}
+let cvFormat='all',cvQuery='',cvMissing=false,cvSort='alpha',cvSeed=Math.random();
+let cvSize=parseInt(localStorage.getItem('patCoverSize')||'120',10);
+const CV_FMT_COL={'Vinyl LP':'var(--vinyl)','Vinyl Single':'var(--single)','CD':'var(--cd)','DVD':'var(--dvd)','Box Set':'var(--box)'};
+function cvHash(s){let h=2166136261^Math.floor(cvSeed*1e9);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function renderCovers(){
+  let data=RAW;
+  if(cvQuery){const q=cvQuery.toLowerCase();data=data.filter(a=>a.artist.toLowerCase().includes(q)||a.title.toLowerCase().includes(q));}
+  if(cvFormat!=='all')data=data.filter(a=>fmtGroup(a.format)===cvFormat);
+  const missingAll=RAW.filter(a=>!coverOf(a)).length;
+  document.getElementById('cvMissingBtn').textContent='Ohne Cover ('+missingAll+')';
+  if(cvMissing)data=data.filter(a=>!coverOf(a));
+  const by=(a,b)=>(a.artistSort||a.artist).localeCompare(b.artistSort||b.artist,'de')||a.title.localeCompare(b.title,'de');
+  data=data.slice();
+  if(cvSort==='alpha')data.sort(by);
+  else if(cvSort==='new')data.sort((a,b)=>(b.dbId||1e9)-(a.dbId||1e9));
+  else if(cvSort==='year')data.sort((a,b)=>(b.year||'0').localeCompare(a.year||'0')||by(a,b));
+  else if(cvSort==='yearasc')data.sort((a,b)=>(a.year||'9999').localeCompare(b.year||'9999')||by(a,b));
+  else if(cvSort==='random')data.sort((a,b)=>cvHash(a.artist+a.title+a.format)-cvHash(b.artist+b.title+b.format));
+  const withCv=data.filter(a=>coverOf(a)).length;
+  document.getElementById('coversCount').textContent=data.length+' Alben'+(withCv<data.length?' · '+(data.length-withCv)+' ohne Cover':'');
+  const grid=document.getElementById('coverGrid');
+  grid.style.setProperty('--cv-size',cvSize+'px');
+  grid.classList.toggle('compact',cvSize<90);
+  if(!data.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🖼</div>Keine Treffer.</div>';return;}
+  let html='';
+  for(let i=0;i<data.length;i++){
+    const a=data[i];const cv=coverOf(a);const fg=fmtGroup(a.format);
+    const cap=`<div class="cv-cap"><b>${escHtml(a.artist)}</b><span>${escHtml(a.title)}${a.year?' · '+a.year:''}</span></div>`;
+    const fmt=fg!=='Vinyl LP'&&CV_FMT_COL[fg]?`<span class="cv-fmt" style="background:${CV_FMT_COL[fg]}">${escHtml(fmtShort(a.format))}</span>`:'';
+    const ph=`<div class="cv-ph"><i>♪</i><b>${escHtml(a.artist)}</b><span>${escHtml(a.title)}</span></div>`;
+    html+=cv
+      ?`<div class="cv-tile" onclick="openCoverDetail(${i})" title="${escHtml(a.artist+' – '+a.title)}"><img src="${cv}" alt="${escHtml(a.artist+' – '+a.title)}" loading="lazy" decoding="async" onerror="coverImgErr(this)">${fmt}${cap}</div>`
+      :`<div class="cv-tile" onclick="openCoverDetail(${i})">${ph}${fmt}</div>`;
+  }
+  grid.innerHTML=html;window._coversData=data;
+}
+// Discogs drosselt bei vielen gleichzeitigen Bildern: einmal verzögert neu laden, erst dann Platzhalter
+function coverImgErr(img){
+  if(!img.dataset.retry){img.dataset.retry='1';const src=img.src;setTimeout(()=>{img.src='';img.src=src;},1500+Math.random()*3000);return;}
+  const t=img.parentElement;const a=window._coversData&&window._coversData[[...t.parentElement.children].indexOf(t)];
+  img.outerHTML=`<div class="cv-ph"><i>♪</i><b>${escHtml(a?a.artist:'')}</b><span>${escHtml(a?a.title:'')}</span></div>`;
+}
+function openCoverDetail(idx){
+  const a=window._coversData[idx];if(!a)return;
+  if(!window._groupData)window._groupData=[];
+  let g=window._groupData.find(x=>x.artist===a.artist);
+  if(!g||g.albums.indexOf(a)<0){g={artist:a.artist,artistSort:a.artistSort,albums:[a]};window._groupData=[g].concat(window._groupData.filter(x=>x.artist!==a.artist||x.albums.indexOf(a)>=0));}
+  showDetail(g.albums.indexOf(a),a.artist);
+  const img=document.querySelector('#detailContent .detail-cover');if(img)img.classList.add('big');
+}
+function toggleCoversMissing(){cvMissing=!cvMissing;document.getElementById('cvMissingBtn').classList.toggle('active',cvMissing);renderCovers();}
+function toggleCoverCaptions(){const g=document.getElementById('coverGrid');const on=!g.classList.contains('captions');g.classList.toggle('captions',on);document.getElementById('cvCapBtn').classList.toggle('active',on);localStorage.setItem('patCoverCaptions',on?'1':'');}
+function changeCoverSize(d){
+  const steps=[70,90,120,160,220];let i=steps.findIndex(s=>s>=cvSize);if(i<0)i=steps.length-1;
+  i=Math.max(0,Math.min(steps.length-1,i+d));cvSize=steps[i];localStorage.setItem('patCoverSize',cvSize);
+  const grid=document.getElementById('coverGrid');grid.style.setProperty('--cv-size',cvSize+'px');grid.classList.toggle('compact',cvSize<90);
+}
+document.querySelectorAll('[data-cvfmt]').forEach(b=>b.addEventListener('click',()=>{
+  cvFormat=b.dataset.cvfmt;document.querySelectorAll('[data-cvfmt]').forEach(x=>x.classList.toggle('active',x===b));renderCovers();window.scrollTo(0,0);
+}));
+document.getElementById('coversSearch').addEventListener('input',e=>{cvQuery=e.target.value.trim();renderCovers();});
+document.getElementById('coversSort').addEventListener('change',e=>{cvSort=e.target.value;if(cvSort==='random')cvSeed=Math.random();renderCovers();window.scrollTo(0,0);});
+if(localStorage.getItem('patCoverCaptions')){document.getElementById('coverGrid').classList.add('captions');document.getElementById('cvCapBtn').classList.add('active');}
+
 // Load saved entries into RAW on startup
 function loadSavedEntries(){
   const saved=JSON.parse(localStorage.getItem('patNewEntries')||'[]');
@@ -1797,7 +1939,7 @@ async function init(){
   const overlay=document.getElementById('loadOverlay');
   const text=document.getElementById('loadText');
   try{
-    await loadCollectionFromSupabase();
+    await Promise.all([loadCollectionFromSupabase(), loadClzMap()]);
   }catch(e){
     document.getElementById('loadSpinner').style.display='none';
     text.classList.add('error');
