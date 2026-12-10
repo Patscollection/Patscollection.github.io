@@ -205,7 +205,7 @@ const T={de:{
  q_c_venue:'Wo hat {p} {a} im Jahr {y} live gesehen?',q_c_seen:'Welchen dieser Künstler hat {p} live gesehen?',
  q_c_most:'Wen hat {p} am häufigsten live gesehen?',q_c_first:'Welches ist das früheste Konzert in {p}s Konzertliste?',
  q_c_who:'Wen hat {p} im Jahr {y} hier live gesehen?',q_r_most:'Von welchem dieser Künstler besitzt {p} die meisten Tonträger?',
- q_audio:'Welcher Song läuft?',play:'▶ Hörprobe abspielen',stop:'■ Stopp',
+ q_audio:'Welcher Song läuft?',play:'▶ 6 Sekunden anhören',stop:'■ Stopp',
  sub_artist:'Künstler: {a}',sub_venue:'Ort: {v}',sub_steal:'Klau-Chance: wähle aus den übrigen Antworten.',
  practice:'Übungsfrage – zählt nicht',
  read:'Lesezeit …',sec:'{n}\u00A0s',noLimit:'ohne Limit',left10:'Noch 10 Sekunden',
@@ -261,7 +261,7 @@ const T={de:{
  q_c_venue:'Où {p} a-t-il vu {a} en concert en {y}'+N+'?',q_c_seen:'Lequel de ces artistes {p} a-t-il vu en concert'+N+'?',
  q_c_most:'Qui {p} a-t-il vu le plus souvent en concert'+N+'?',q_c_first:'Quel est le plus ancien concert de la liste de {p}'+N+'?',
  q_c_who:'Qui {p} a-t-il vu en concert ici en {y}'+N+'?',q_r_most:'De quel artiste {p} possède-t-il le plus de disques'+N+'?',
- q_audio:'Quelle chanson entends-tu'+N+'?',play:'▶ Écouter l’extrait',stop:'■ Stop',
+ q_audio:'Quelle chanson entends-tu'+N+'?',play:'▶ Écouter 6'+N+'secondes',stop:'■ Stop',
  sub_artist:'Artiste'+N+': {a}',sub_venue:'Lieu'+N+': {v}',sub_steal:'Vol possible'+N+': choisis parmi les réponses restantes.',
  practice:'Question d’entraînement – ne compte pas',
  read:'Temps de lecture…',sec:'{n}\u00A0s',noLimit:'sans limite',left10:'Plus que 10 secondes',
@@ -1037,10 +1037,12 @@ function drawQuestion(){
   drawCover();
 }
 let AUD=null;
+const SNIP_MS=6000;let AUD_T=0;
+function audioDone(){clearTimeout(AUD_T);if(AUD)AUD.pause();if(QS)QS.playing=false;const b=$('#bPlay');if(b)b.innerHTML=t('play')}
 function toggleAudio(){if(!AUD||AUD.src!==Q.audio){if(AUD)AUD.pause();AUD=new Audio(Q.audio)}
-  if(QS.playing){AUD.pause();QS.playing=false}else{AUD.currentTime=0;AUD.play().catch(()=>{});QS.playing=true;AUD.onended=()=>{QS.playing=false;const b=$('#bPlay');if(b)b.innerHTML=t('play')}}
+  if(QS.playing){audioDone();return}else{clearTimeout(AUD_T);AUD.currentTime=0;AUD.play().then(()=>{clearTimeout(AUD_T);AUD_T=setTimeout(audioDone,SNIP_MS)}).catch(()=>{});QS.playing=true;AUD.onended=audioDone}
   const b=$('#bPlay');if(b)b.innerHTML=QS.playing?t('stop'):t('play')}
-function stopAudio(){if(AUD){AUD.pause();QS&&(QS.playing=false)}}
+function stopAudio(){clearTimeout(AUD_T);if(AUD){AUD.pause();QS&&(QS.playing=false)}}
 function useJoker(){const p=QS.p;if(!p.joker||QS.locked)return;p.joker=false;
   const wrong=[0,1,2,3].filter(i=>i!==Q.ans&&!QS.gone.has(i));sample(wrong,2).forEach(i=>QS.gone.add(i));
   if(QS.sel!=null&&QS.gone.has(QS.sel))QS.sel=null;save();CUR();say(tp('joker'))}
