@@ -819,7 +819,7 @@ function screenStart(){
     <button class="btn ghost" id="bRules">📖 ${t('rules')}</button>
     <div class="row" role="group" aria-label="${esc(tp('language'))}"><button class="btn ghost" id="bDe" aria-pressed="${LANG==='de'}" lang="de">${LANG==='de'?'✓ ':''}Deutsch</button><button class="btn ghost" id="bFr" aria-pressed="${LANG==='fr'}" lang="fr">${LANG==='fr'?'✓ ':''}Français</button></div>`;
     const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;f()}};
-    on('bQuick',()=>withIntro(()=>startGame('multi',defaultSettings(),lastPlayers())));
+    on('bQuick',()=>withIntro(()=>startGame('classic',defaultSettings(),[lastPlayers()[0]])));
     on('bSetup',()=>withIntro(screenSetup));on('bSolo',()=>withIntro(screenSolo));on('bRules',()=>screenIntro(screenStart));
     on('bDe',()=>setLang('de'));on('bFr',()=>setLang('fr'));
     on('bRes',()=>{G=JSON.parse(saved);resumeGame()});on('bDis',()=>{clearSave();screenStart()});
