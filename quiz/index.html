@@ -30,7 +30,7 @@ button{cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:max(.5rem,env(safe-area-inset-top)) 1rem .5rem;max-width:60rem;margin:0 auto}
 #top .mini{height:2.2rem;width:auto}
-#top .info{flex:1 1 8rem;min-width:0;overflow-wrap:break-word;font-weight:700;color:var(--muted);font-size:1rem;text-align:center}
+#top .info{flex:1 1 4rem;min-width:0;overflow-wrap:break-word;font-weight:700;color:var(--muted);font-size:1rem;text-align:center}
 .iconbtn{min-width:3rem;min-height:3rem;border-radius:1rem;border:2px solid var(--border);background:var(--surface);font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:0 .7rem}
 main{max-width:60rem;margin:0 auto;padding:.5rem 1rem calc(2rem + env(safe-area-inset-bottom))}
 h1,h2,h3{line-height:1.2;margin:.4rem 0 .6rem}
@@ -113,7 +113,7 @@ main{overflow-wrap:break-word}
 .spin .rec{animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .readbar{height:.5rem;border-radius:.3rem;background:var(--surface2);overflow:hidden;margin:.2rem 0 .6rem}
-.readbar i{display:block;height:100%;width:0;background:var(--neon3)}
+.readbar i{display:block;height:100%;width:100%;background:var(--neon3)}
 /* Ergebnis */
 .res{display:flex;align-items:center;gap:.8rem;padding:1rem;border-radius:1.3rem;font-size:1.5rem;font-weight:900;color:#fff}
 .res.ok{background:var(--ok)}.res.bad{background:var(--bad)}.res.steal{background:var(--b)}
@@ -1051,13 +1051,13 @@ function choose(i){if(QS.locked||QS.gone.has(i)||QS.wrongPick===i||QS.pauseAt)re
 function elapsed(){return (QS.pauseAt||performance.now())-QS.t0-QS.paused}
 function startLoop(){cancelAnimationFrame(timerH);let lastSec=-1;
   const loop=()=>{if(!QS||QS.locked)return;const e=elapsed();
-    const RD=QS.noRead?0:READ_MS;const rb=$('#rb');if(rb)rb.style.width=(RD?Math.min(100,e/RD*100):100)+'%';
+    const RD=QS.noRead?0:READ_MS;const rb=$('#rb');
     if(Q.cover&&!QS.opt.steal){QS.coverP=Math.min(1,e/COVER_MS);drawCover()}
     const tt=$('#tt'),ring=$('#tring'),tm=$('#tm');
-    if(e<RD){if(tt)tt.textContent=tp('read')}
-    else if(!QS.limit){if(tt)tt.textContent=tp('noLimit');if(tm)tm.classList.add('spin')}
+    if(e<RD){if(tt)tt.textContent=tp('read');if(rb)rb.style.width='100%'}
+    else if(!QS.limit){if(tt)tt.textContent=tp('noLimit');if(rb)rb.parentNode.style.visibility='hidden';if(tm)tm.classList.add('spin')}
     else{const left=Math.max(0,QS.limit-(e-RD));const s=Math.ceil(left/1000);
-      if(tt)tt.textContent=tp('sec',{n:s});if(ring)ring.setAttribute('stroke-dashoffset',String(113.1*(1-left/QS.limit)));if(tm)tm.classList.add('spin');
+      if(tt)tt.textContent=tp('sec',{n:s});if(rb){rb.style.width=(left/QS.limit*100)+'%';rb.style.background=s<=5?'#EF4444':s<=10?'var(--neon2)':'var(--neon3)'}if(ring)ring.setAttribute('stroke-dashoffset',String(113.1*(1-left/QS.limit)));if(tm)tm.classList.add('spin');
       if(s!==lastSec){lastSec=s;if(s<=5&&s>0)SFX.tick();if(s===10&&!QS.said10){QS.said10=true;say(tp('left10'))}}
       if(left<=0){return commit(QS.sel)}}
     timerH=requestAnimationFrame(loop)};
