@@ -87,7 +87,7 @@ details summary{min-height:3rem;display:flex;align-items:center;font-weight:800;
 .ttl{font-style:normal}
 .blank{display:inline-block;min-width:4ch;border-bottom:.2em solid var(--neon2);margin:0 .1em}
 .media{display:flex;justify-content:center;margin:.4rem 0 .8rem}
-canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;border:3px solid var(--border);image-rendering:pixelated;background:#000}
+canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;border:3px solid var(--border);background:#000}
 .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
 .opt .tx{min-width:0;overflow-wrap:anywhere}
 @media (min-width:44rem){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{flex:1 1 0}}
@@ -195,7 +195,7 @@ const T={de:{
  round:'Runde {r} von {n}',finale:'Zugabe!',finaleInfo:'Finale: {k} Blitzfrage(n) pro Spieler à 150 Punkte. Jetzt kann noch alles passieren!',
  catIs:'Kategorie: {c}',spinning:'Das Rad dreht sich …',
  c_cover:'Cover-Raten',c_artist:'Wer spielt das?',c_album:'Song sucht Album',c_time:'Zeitreise',c_title:'Titel komplett',c_intruder:'Eindringling',c_opener:'Opener',c_private:'Patrick privat',c_audio:'Ohrwurm',
- q_cover_album:'Welches Album ist das?',q_cover_artist:'Von wem ist dieses Album?',sr_cover:'Verpixeltes Albumcover, wird langsam schärfer.',sr_cover_title:'Albumtitel: {t}',
+ q_cover_album:'Welches Album ist das?',q_cover_artist:'Von wem ist dieses Album?',sr_cover:'Albumcover, zuerst ist nur ein Viertel sichtbar, alle 5 Sekunden kommt ein Teil dazu.',sr_cover_title:'Albumtitel: {t}',
  q_artist:'Wer spielt den Song {s}?',q_album:'Auf welchem Album ist der Song {s}?',
  q_year:'In welchem Jahr erschien das Album {t}?',q_decade:'In welchem Jahrzehnt erschien das Album {t}?',decade:'{d}er-Jahre',
  q_first:'Welches dieser Alben erschien zuerst?',
@@ -213,7 +213,7 @@ const T={de:{
  right:'Richtig!',wrong:'Leider falsch',timeout:'Zeit abgelaufen',correctIs:'Richtige Antwort: {x}',yourAns:'Getippt:',
  stealFor:'Klau-Chance für {name}!',stealYes:'{name}: Klauen!',stealPass:'{name}: Passen',passed:'{name} passt.',okBadge:'✓ Richtig',lvlReached:'Erreichte Stufe: {l}',survived:'{n} Fragen überstanden',dailyLocked:'Heute schon gespielt – morgen gibt’s neue Fragen.',againSolo:'Nochmal spielen',stealInfo:'{name} lag daneben. Wähle aus den übrigen Antworten – richtig gibt 50 Punkte.',
  stealOk:'{name} klaut 50 Punkte!',stealBad:'Auch {name} lag daneben.',
- p_base:'Richtige Antwort',p_cover:'Cover-Raten (je früher, desto mehr)',p_streak:'Serie 🔥',p_finale:'Finale-Frage',p_steal:'Geklaut',total:'Total',
+ p_base:'Richtige Antwort',p_cover:'Cover-Raten (je weniger Bildteile, desto mehr)',p_streak:'Serie 🔥',p_finale:'Finale-Frage',p_steal:'Geklaut',total:'Total',
  onfire:'{n} richtige in Folge – On Fire! 🔥',
  scoreboard:'Zwischenstand',rank:'Platz',player:'Spieler',points:'Punkte',
  tiebreak:'Stechen!',tbInfo:'{names} sind punktgleich. Wer näher am richtigen Erscheinungsjahr liegt, gewinnt.',
@@ -228,7 +228,7 @@ const T={de:{
  pause:'Pause',paused:'Pausiert',cont:'Weiterspielen',sound:'Ton',on:'an',off:'aus',theme:'Hell / Dunkel',language:'Sprache',
  quit:'Spiel beenden',quitQ:'Spiel wirklich beenden? Der Spielstand geht verloren.',yes:'Ja, beenden',no:'Nein, weiterspielen',close:'Schliessen',
  i1t:'So geht’s',i1:['Jede Runde dreht das Kategorie-Rad – alle spielen dieselbe Kategorie.','Wer dran ist, tippt «Ich bin bereit!», liest kurz – dann läuft die Uhr.','Immer 4 Antworten: tippen, kurz umentscheiden geht noch.'],
- i2t:'Punkte',i2:['Richtig = 100 Punkte, keine Minuspunkte.','Cover-Raten: 150 Punkte, je schärfer das Bild, desto weniger (bis 100).','3 richtige in Folge = +25 pro Frage 🔥.','Einmal pro Spiel: der 50:50-Joker.'],
+ i2t:'Punkte',i2:['Richtig = 100 Punkte, keine Minuspunkte.','Cover-Raten: Zuerst siehst du nur ein Viertel des Covers. Mit einem Viertel 150 Punkte, mit zwei 125, mit drei 100.','3 richtige in Folge = +25 pro Frage 🔥.','Einmal pro Spiel: der 50:50-Joker.'],
  i3t:'Klauen und Finale',i3:['Falsch? Dann darf der nächste Spieler klauen: +50 Punkte.','Die Klau-Chance wandert reihum.','Am Schluss: «Zugabe!» – Blitzfragen à 150 Punkte. Bei Gleichstand entscheidet eine Schätzfrage.'],
  skip:'Überspringen',letsgo:'Verstanden!',
  f_owns:'{p} besitzt {n} Tonträger von {a}.',f_seen:'{a} live gesehen: {n}×, zuletzt {y}.',f_story:'{p} sah {a} am {d} – {v}.',f_year:'Erschienen: {y}.',f_formats:'Im Regal als: {f}.',
@@ -251,7 +251,7 @@ const T={de:{
  round:'Manche {r} sur {n}',finale:'Rappel'+N+'!',finaleInfo:'Finale'+N+': {k} question(s) éclair par joueur à 150 points. Tout est encore possible'+N+'!',
  catIs:'Catégorie'+N+': {c}',spinning:'La roue tourne…',
  c_cover:'Devine la pochette',c_artist:'Qui joue ça'+N+'?',c_album:'Chanson cherche album',c_time:'Voyage dans le temps',c_title:'Titre à compléter',c_intruder:'L’intrus',c_opener:'Premier morceau',c_private:'Patrick intime',c_audio:'Air en tête',
- q_cover_album:'Quel est cet album'+N+'?',q_cover_artist:'De qui est cet album'+N+'?',sr_cover:'Pochette pixelisée qui devient peu à peu nette.',sr_cover_title:'Titre de l’album'+N+': {t}',
+ q_cover_album:'Quel est cet album'+N+'?',q_cover_artist:'De qui est cet album'+N+'?',sr_cover:'Pochette dont on ne voit d’abord qu’un quart'+N+'; une partie s’ajoute toutes les 5 secondes.',sr_cover_title:'Titre de l’album'+N+': {t}',
  q_artist:'Qui joue la chanson {s}'+N+'?',q_album:'Sur quel album trouve-t-on la chanson {s}'+N+'?',
  q_year:'En quelle année est sorti l’album {t}'+N+'?',q_decade:'Dans quelle décennie est sorti l’album {t}'+N+'?',decade:'années {d}',
  q_first:'Lequel de ces albums est sorti en premier'+N+'?',
@@ -269,7 +269,7 @@ const T={de:{
  right:'Juste'+N+'!',wrong:'Raté',timeout:'Temps écoulé',correctIs:'Bonne réponse'+N+': {x}',yourAns:'Réponse donnée'+N+':',
  stealFor:'Vol possible pour {name}'+N+'!',stealYes:'{name}'+N+': je vole'+N+'!',stealPass:'{name}'+N+': je passe',passed:'{name} passe.',okBadge:'✓ Juste',lvlReached:'Niveau atteint'+N+': {l}',survived:'{n} questions réussies',dailyLocked:'Déjà joué aujourd’hui – nouvelles questions demain.',againSolo:'Rejouer',stealInfo:'{name} s’est trompé·e. Choisis parmi les réponses restantes – juste rapporte 50 points.',
  stealOk:'{name} vole 50 points'+N+'!',stealBad:'{name} s’est aussi trompé·e.',
- p_base:'Bonne réponse',p_cover:'Pochette (plus tôt = plus de points)',p_streak:'Série 🔥',p_finale:'Question finale',p_steal:'Volé',total:'Total',
+ p_base:'Bonne réponse',p_cover:'Pochette (moins de parties visibles = plus de points)',p_streak:'Série 🔥',p_finale:'Question finale',p_steal:'Volé',total:'Total',
  onfire:'{n} bonnes réponses d’affilée – en feu'+N+'! 🔥',
  scoreboard:'Classement',rank:'Rang',player:'Joueur',points:'Points',
  tiebreak:'Départage'+N+'!',tbInfo:'{names} sont à égalité. Le plus proche de la bonne année de sortie gagne.',
@@ -284,7 +284,7 @@ const T={de:{
  pause:'Pause',paused:'En pause',cont:'Reprendre',sound:'Son',on:'activé',off:'coupé',theme:'Clair / sombre',language:'Langue',
  quit:'Quitter la partie',quitQ:'Vraiment quitter la partie'+N+'? Le score sera perdu.',yes:'Oui, quitter',no:'Non, continuer',close:'Fermer',
  i1t:'Comment jouer',i1:['À chaque manche, la roue choisit une catégorie – la même pour tous.','Le joueur dont c’est le tour touche «'+N+'Je suis prêt·e'+N+'!'+N+'», lit la question – puis le chrono démarre.','Toujours 4 réponses'+N+': on touche, et on peut encore changer d’avis un instant.'],
- i2t:'Points',i2:['Juste = 100 points, jamais de points négatifs.','Pochette'+N+': 150 points, moins à mesure que l’image devient nette (jusqu’à 100).','3 bonnes réponses d’affilée = +25 par question 🔥.','Une fois par partie'+N+': le joker 50:50.'],
+ i2t:'Points',i2:['Juste = 100 points, jamais de points négatifs.','Pochette'+N+': au début, seul un quart est visible. Avec un quart 150 points, avec deux 125, avec trois 100.','3 bonnes réponses d’affilée = +25 par question 🔥.','Une fois par partie'+N+': le joker 50:50.'],
  i3t:'Vol et finale',i3:['Faux'+N+'? Le joueur suivant peut voler la question'+N+': +50 points.','Le droit de vol tourne à chaque manche.','Pour finir'+N+': «'+N+'Rappel'+N+'!'+N+'» – questions éclair à 150 points. En cas d’égalité, une question d’estimation départage.'],
  skip:'Passer',letsgo:'Compris'+N+'!',
  f_owns:'{p} possède {n} disques de cet artiste ({a}).',f_seen:'{a} vu en concert'+N+': {n} fois, la dernière en {y}.',f_story:'{p} a vu {a} le {d} – {v}.',f_year:'Sortie'+N+': {y}.',f_formats:'Sur l’étagère en'+N+': {f}.',
@@ -1063,10 +1063,14 @@ function startLoop(){cancelAnimationFrame(timerH);let lastSec=-1;
     timerH=requestAnimationFrame(loop)};
   timerH=requestAnimationFrame(loop)}
 function pauseGame(on){if(!QS||QS.locked)return;if(on&&!QS.pauseAt){QS.pauseAt=performance.now();stopAudio();if(QS.commitT){clearTimeout(QS.commitT);QS.commitT=null;QS.reCommit=true}}else if(!on&&QS.pauseAt){QS.paused+=performance.now()-QS.pauseAt;QS.pauseAt=0;if(QS.reCommit&&QS.sel!=null){QS.reCommit=false;const i=QS.sel;QS.commitT=setTimeout(()=>commit(i),COMMIT_MS)}}}
+function quads(p){return p<5/12?1:p<10/12?2:3}
 function drawCover(){const cv=$('#cv');if(!cv||!Q.img)return;const x=cv.getContext('2d');const p=QS?QS.coverP:1;
-  if(p>=1){x.imageSmoothingEnabled=true;x.drawImage(Q.img,0,0,320,320);return}
-  const n=Math.max(4,Math.round(4*Math.pow(80,p)));const off=drawCover.off||(drawCover.off=document.createElement('canvas'));off.width=n;off.height=n;
-  const o=off.getContext('2d');o.imageSmoothingEnabled=true;o.drawImage(Q.img,0,0,n,n);x.imageSmoothingEnabled=false;x.clearRect(0,0,320,320);x.drawImage(off,0,0,n,n,0,0,320,320)}
+  if(!Q.qo)Q.qo=shuffle([0,1,2,3]);const n=quads(p);if(drawCover.last===Q.key+n+LANG&&cv.dataset.n==n)return;drawCover.last=Q.key+n+LANG;cv.dataset.n=n;
+  const W=Q.img.naturalWidth||320,H=Q.img.naturalHeight||320;x.imageSmoothingEnabled=true;
+  for(let k=0;k<4;k++){const qx=k%2,qy=k>>1;const vis=Q.qo.indexOf(k)<n;
+    if(vis)x.drawImage(Q.img,qx*W/2,qy*H/2,W/2,H/2,qx*160,qy*160,160,160);
+    else{x.fillStyle='#2A1450';x.fillRect(qx*160,qy*160,160,160);x.fillStyle='#8F75C8';x.font='900 72px system-ui,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('?',qx*160+80,qy*160+84)}}
+  x.strokeStyle='#1A0B2E';x.lineWidth=4;x.beginPath();x.moveTo(160,0);x.lineTo(160,320);x.moveTo(0,160);x.lineTo(320,160);x.stroke()}
 function markLocked(){app.querySelectorAll('.opt').forEach(b=>b.disabled=true)}
 function commit(i){
   if(QS.locked)return;QS.locked=true;clearTimeout(QS.commitT);cancelAnimationFrame(timerH);stopAudio();markLocked();
@@ -1077,7 +1081,7 @@ function commit(i){
   else{
     p.answered++;bumpStat(p,Q.cat,ok);
     if(ok){p.correct++;
-      let base=G.finale?150:(Q.cat==='cover'?Math.round((150-50*cp)/5)*5:100);
+      let base=G.finale?150:(Q.cat==='cover'?[150,125,100][quads(cp)-1]:100);
       res.pts.push([G.finale?'p_finale':(Q.cat==='cover'?'p_cover':'p_base'),base]);
       p.streak++;p.best=Math.max(p.best,p.streak);
       if(p.streak>=3){res.pts.push(['p_streak',25]);base+=25}
