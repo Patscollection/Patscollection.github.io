@@ -13,12 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
-  --bg:#1A0B2E;--surface:#2A1450;--surface2:#3A1F66;--text:#FFFFFF;--muted:#D9CCF2;--border:#5B3F8C;
+  --bg:#1A0B2E;--surface:#2A1450;--surface2:#3A1F66;--text:#FFFFFF;--muted:#D9CCF2;--border:#8F75C8;
   --focus:#FFD400;--ok:#047857;--bad:#B91C1C;
   --a:#B0126B;--b:#1D4ED8;--c:#047857;--d:#B45309;
   --neon1:#FF3CAC;--neon2:#FFB300;--neon3:#22D3EE;
 }
-[data-theme=light]{--bg:#FFF8EC;--surface:#FFFFFF;--surface2:#F3E8D6;--text:#1A1033;--muted:#4A3F63;--border:#C9B89C;--focus:#1A1033}
+[data-theme=light]{--bg:#FFF8EC;--surface:#FFFFFF;--surface2:#F3E8D6;--text:#1A1033;--muted:#4A3F63;--border:#8C7B5E;--focus:#1A1033;--rightc:#047857}
 *{box-sizing:border-box}
 html{font-size:112.5%;font:-apple-system-body;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);line-height:1.4;min-height:100vh;min-height:100dvh;
@@ -28,9 +28,9 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#top{display:flex;align-items:center;gap:.5rem;padding:max(.5rem,env(safe-area-inset-top)) 1rem .5rem;max-width:60rem;margin:0 auto}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:max(.5rem,env(safe-area-inset-top)) 1rem .5rem;max-width:60rem;margin:0 auto}
 #top .mini{height:2.2rem;width:auto}
-#top .info{flex:1;font-weight:700;color:var(--muted);font-size:1rem;text-align:center}
+#top .info{flex:1;min-width:0;font-weight:700;color:var(--muted);font-size:1rem;text-align:center}
 .iconbtn{min-width:3rem;min-height:3rem;border-radius:1rem;border:2px solid var(--border);background:var(--surface);font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:0 .7rem}
 main{max-width:60rem;margin:0 auto;padding:.5rem 1rem calc(2rem + env(safe-area-inset-bottom))}
 h1,h2,h3{line-height:1.2;margin:.4rem 0 .6rem}
@@ -54,8 +54,8 @@ p{margin:.4rem 0}
 .seg button[aria-pressed=true]::before{content:"✓ "}
 label.lbl{display:block;font-weight:800;margin-top:.6rem}
 .pl{border-left:.6rem solid var(--pc);}
-.pl .top{display:flex;gap:.5rem;align-items:center}
-.pl input[type=text]{flex:1;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);padding:.4rem .8rem;font-size:1.15rem;min-width:0}
+.pl .top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.pl input[type=text]{flex:1 1 8rem;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);padding:.4rem .8rem;font-size:1.15rem;min-width:0}
 .emoji{font-size:1.6rem;min-width:3.2rem;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2)}
 .chk{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-weight:600}
 .chk input{width:1.6rem;height:1.6rem;accent-color:var(--b)}
@@ -65,11 +65,13 @@ details summary{min-height:3rem;display:flex;align-items:center;font-weight:800;
 .chip{flex:1 1 calc(50% - .4rem);min-width:6rem;display:flex;align-items:center;gap:.4rem;padding:.35rem .6rem;border-radius:1rem;background:var(--surface);border:2px solid var(--border);font-weight:700;font-size:.95rem}
 .chip .av{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:var(--pc);font-size:1.1rem;flex:none}
 .chip.on{border-color:var(--text);box-shadow:0 0 0 2px var(--pc)}
-.chip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .nm{flex:1;min-width:0;overflow-wrap:break-word}
 /* Handover */
 .hand{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:2rem;padding:1.5rem;background:var(--surface);border:4px solid var(--pc);box-shadow:0 0 40px -10px var(--pc)}
 .hand .emo{font-size:5rem;line-height:1}
 .ready{position:relative;overflow:hidden;max-width:28rem}
+.stealbtn{min-height:5.5rem;font-size:1.35rem;max-width:28rem}
+.stealbtn .emo2{font-size:2rem}
 .ready .fill{position:absolute;inset:0;width:0;background:rgba(255,255,255,.25);transition:width .8s linear}
 .ready.armed .fill{width:100%}
 /* Kategorie */
@@ -94,10 +96,12 @@ canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;bo
 .opt.sel{border-color:#fff;box-shadow:0 0 0 4px var(--focus);transform:scale(1.02)}
 .opt.sel::after{content:attr(data-sel);position:absolute;top:-.7rem;right:.8rem;background:#fff;color:#1A1033;font-size:.8rem;font-weight:800;padding:.1rem .5rem;border-radius:.6rem}
 .opt.gone{background:transparent;color:var(--muted);border:3px dashed var(--border);text-decoration:line-through}
-.opt.right{border-color:#fff;outline:4px solid #3DDC97;outline-offset:2px}
+.opt.right{border-color:#fff;outline:4px solid var(--rightc,#3DDC97);outline-offset:2px}
+.opt.right::after{content:attr(data-ok);position:absolute;top:-.8rem;right:.8rem;background:var(--rightc,#3DDC97);color:#0B2A1C;font-size:.85rem;font-weight:900;padding:.1rem .6rem;border-radius:.6rem}
+[data-theme=light] .opt.right::after{color:#fff}
 .opt.wrong{opacity:.75;text-decoration:line-through}
 .opt[disabled]{cursor:default}
-.tools{display:flex;gap:.6rem;align-items:center;margin:.8rem 0}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
 .timer{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.2rem}
 .timer svg{width:3.4rem;height:3.4rem}
 .rec{transform-origin:50% 50%}
@@ -197,10 +201,10 @@ const T={de:{
  q_audio:'Welcher Song läuft?',play:'▶ Hörprobe abspielen',stop:'■ Stopp',
  sub_artist:'Künstler: {a}',sub_venue:'Ort: {v}',sub_steal:'Klau-Chance: wähle aus den übrigen Antworten.',
  practice:'Übungsfrage – zählt nicht',
- read:'Lesezeit …',sec:'{n} s',noLimit:'ohne Limit',left10:'Noch 10 Sekunden',
+ read:'Lesezeit …',sec:'{n}\u00A0s',noLimit:'ohne Limit',left10:'Noch 10 Sekunden',
  joker:'50:50-Joker',jokerUsed:'Joker verbraucht',gone:'entfernt',chosen:'gewählt',
  right:'Richtig!',wrong:'Leider falsch',timeout:'Zeit abgelaufen',correctIs:'Richtige Antwort: {x}',yourAns:'Getippt:',
- stealFor:'Klau-Chance für {name}!',stealInfo:'{name} lag daneben. Wähle aus den übrigen Antworten – richtig gibt 50 Punkte.',
+ stealFor:'Klau-Chance für {name}!',stealYes:'{name}: Klauen!',stealPass:'{name}: Passen',passed:'{name} passt.',okBadge:'✓ Richtig',lvlReached:'Erreichte Stufe: {l}',survived:'{n} Fragen überstanden',dailyLocked:'Heute schon gespielt – morgen gibt’s neue Fragen.',againSolo:'Nochmal spielen',stealInfo:'{name} lag daneben. Wähle aus den übrigen Antworten – richtig gibt 50 Punkte.',
  stealOk:'{name} klaut 50 Punkte!',stealBad:'Auch {name} lag daneben.',
  p_base:'Richtige Antwort',p_cover:'Cover-Raten (je früher, desto mehr)',p_streak:'Serie 🔥',p_finale:'Finale-Frage',p_steal:'Geklaut',total:'Total',
  onfire:'{n} richtige in Folge – On Fire! 🔥',
@@ -253,10 +257,10 @@ const T={de:{
  q_audio:'Quelle chanson entends-tu'+N+'?',play:'▶ Écouter l’extrait',stop:'■ Stop',
  sub_artist:'Artiste'+N+': {a}',sub_venue:'Lieu'+N+': {v}',sub_steal:'Vol possible'+N+': choisis parmi les réponses restantes.',
  practice:'Question d’entraînement – ne compte pas',
- read:'Temps de lecture…',sec:'{n} s',noLimit:'sans limite',left10:'Plus que 10 secondes',
+ read:'Temps de lecture…',sec:'{n}\u00A0s',noLimit:'sans limite',left10:'Plus que 10 secondes',
  joker:'Joker 50:50',jokerUsed:'Joker utilisé',gone:'retiré',chosen:'choisi',
  right:'Juste'+N+'!',wrong:'Raté',timeout:'Temps écoulé',correctIs:'Bonne réponse'+N+': {x}',yourAns:'Réponse donnée'+N+':',
- stealFor:'Vol possible pour {name}'+N+'!',stealInfo:'{name} s’est trompé·e. Choisis parmi les réponses restantes – juste rapporte 50 points.',
+ stealFor:'Vol possible pour {name}'+N+'!',stealYes:'{name}'+N+': je vole'+N+'!',stealPass:'{name}'+N+': je passe',passed:'{name} passe.',okBadge:'✓ Juste',lvlReached:'Niveau atteint'+N+': {l}',survived:'{n} questions réussies',dailyLocked:'Déjà joué aujourd’hui – nouvelles questions demain.',againSolo:'Rejouer',stealInfo:'{name} s’est trompé·e. Choisis parmi les réponses restantes – juste rapporte 50 points.',
  stealOk:'{name} vole 50 points'+N+'!',stealBad:'{name} s’est aussi trompé·e.',
  p_base:'Bonne réponse',p_cover:'Pochette (plus tôt = plus de points)',p_streak:'Série 🔥',p_finale:'Question finale',p_steal:'Volé',total:'Total',
  onfire:'{n} bonnes réponses d’affilée – en feu'+N+'! 🔥',
@@ -319,7 +323,7 @@ const SONG_JUNK=/\s*[-–]\s*(live|remaster(ed)?|demo|edit|single version|radio 
 function cleanSong(s){return String(s||'').replace(/\s*[\(\[].*?[\)\]]/g,'').replace(SONG_JUNK,'').trim()}
 function normSong(s){return deacc(cleanSong(s)).toLowerCase().replace(/['’]/g,'').replace(/\s*&\s*/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()}
 const GENERIC=/^(intro|outro|untitled|interlude|medley|reprise|bonus|bonus track|hidden track|prelude|overture|jam|introduction|finale|coda|silence|instrumental|track \d+|\d+)$/;
-const COMP_RE=/\b(best|best of|alive|symphony|greatest|hits|collection|anthology|gold|singles|essential|platinum|story|portrait|masters|backtracks|jewels|live|in concert|unplugged|remixes|ultimate|box set|sessions|tribute|years|classic diamonds|1\+|the very)\b|\d{4}\s*[-–]\s*\d{4}/i;
+const COMP_RE=/\b(best|best of|alive|symphony|rarities|b-?sides|demos|outtakes|bonus|mothership|hell freezes over|seconds out|a little light music|classic albums|oh by the way|immersion|retrospective|compilation|selection|chronicles|definitive|the very best|ballads|love songs|mega|party|christmas|weihnacht|noel|no[eë]l|hits|1\+|greatest|hits|collection|anthology|gold|singles|essential|platinum|story|portrait|masters|backtracks|jewels|live|in concert|unplugged|remixes|ultimate|box set|sessions|tribute|years|classic diamonds|1\+|the very)\b|\d{4}\s*[-–]\s*\d{4}/i;
 const VA=new Set(['various artists','various','soundtrack','va','diverse','original soundtrack','ost']);
 const COVER_BLOCK=new Set(['all along the watchtower','hey joe','rockin all over the world','knockin on heavens door','with a little help from my friends','let s stick together','lets stick together','jealous guy','proud mary','johnny b goode','route 66','roll over beethoven','twist and shout','stand by me','superstition','the house of the rising sun','house of the rising sun','summertime','yesterday','imagine','light my fire','gloria','respect','unchained melody','blue suede shoes','hound dog','satisfaction','i cant get no satisfaction','money','dont let me be misunderstood','in the midnight hour','whole lotta love','johnny be goode','everyday','true love ways','its all over now','you really got me','california dreamin','black magic woman','oye como va','the first cut is the deepest','sailing','tainted love','be my baby','sweet home chicago','georgia on my mind','over the rainbow','white christmas','silent night','let it be']);
 const RELATED=[['bryan ferry','roxy music'],['peter gabriel','phil collins','genesis','mike and the mechanics','steve hackett'],['john lennon','paul mccartney','wings','paul mccartney and wings','george harrison','ringo starr','beatles'],['roger waters','david gilmour','pink floyd','nick mason','richard wright'],['alan parsons','alan parsons project','eric woolfson'],['mark knopfler','dire straits'],['ozzy osbourne','black sabbath','ozzy'],['ritchie blackmore','rainbow','deep purple','ian gillan','gillan','david coverdale','whitesnake','glenn hughes','blackmore s night','jon lord'],['midge ure','ultravox'],['joey tempest','europe'],['sting','police'],['phil lynott','thin lizzy','gary moore','scott gorham'],['freddie mercury','brian may','queen','roger taylor'],['robert plant','jimmy page','led zeppelin','page and plant'],['mick jagger','rolling stones','keith richards','ron wood'],['annie lennox','eurythmics','dave stewart','dave stewart and the spiritual cowboys'],['andy scott','sweet'],['steve walsh','kansas'],['don henley','glenn frey','eagles','joe walsh'],['lindsey buckingham','stevie nicks','fleetwood mac','christine mcvie'],['paul carrack','mike and the mechanics','squeeze','ace'],['bruce dickinson','iron maiden'],['dio','ronnie james dio','rainbow','black sabbath'],['ian anderson','jethro tull'],['roger hodgson','supertramp'],['paul rodgers','free','bad company','queen and paul rodgers'],['nick kershaw'],['udo lindenberg','udo lindenberg and das panikorchester'],['doro','warlock'],['jon anderson','yes','anderson bruford wakeman howe'],['marillion','fish'],['steve harley','cockney rebel','steve harley and cockney rebel'],['louis bertignac','telephone'],['ringo starr and his all starr band','ringo starr']];
@@ -393,6 +397,8 @@ async function loadSnapshot(){const s=await (await fetch('snapshot.json')).json(
 
 /* ============ Modell: Werke, Songs, Konzerte ============ */
 const M={};
+function minYear(w){return w.eds.map(e=>e.y).filter(Boolean).sort()[0]||9999}
+function edRank(e){let r=0;if(/box|deluxe|anniversary|immersion|edition|remaster|collector|ltd|limited/i.test(e.t+' '+e.f))r+=10;if(!/vinyl lp|^cd$|^lp$|album/i.test(e.f||''))r+=3;return r+(e.y?e.y/10000:1)}
 function overlap(a,b){if(!a.size||!b.size)return 0;let n=0;for(const x of a)if(b.has(x))n++;return n/Math.min(a.size,b.size)}
 function buildModel(){
   const arts=new Map(); // key -> {key,name,works:[],editions:0}
@@ -426,7 +432,7 @@ function buildModel(){
       const minY=c.eds.map(e=>e.y).filter(Boolean).sort()[0]||0;
       const earliest=c.eds.find(e=>e.y===minY);
       const w={id:gk+'#'+i,ak:e0.ak,artist:art.name,title,tk:e0.tk,eds:c.eds,formats:[...new Set(fm)],single,video,
-        live:c.eds.some(e=>e.l),comp:COMP_RE.test(title)||art.va,cover:(c.eds.find(e=>e.c)||{}).c||'',
+        live:c.eds.some(e=>e.l),comp:COMP_RE.test(title)||art.va||fm.some(f=>/box/i.test(f))&&c.eds.length===1,cover:(c.eds.filter(e=>e.c).sort((x,y)=>edRank(x)-edRank(y))[0]||{}).c||'',
         tracks:shortest?shortest.tr.map(cleanSong).filter(Boolean):[],allSongs:c.set,
         yearOk:0,yearPl:0};
       if(ov)w.yearOk=ov;else if(oy)w.yearOk=oy;
@@ -435,6 +441,18 @@ function buildModel(){
       works.push(w);art.works.push(w);
     });
   }
+  // Gleiche Trackliste unter anderem Titel (US/UK-Varianten, Neuauflagen) zusammenführen
+  for(const a of arts.values()){
+    const ws=a.works.filter(w=>!w.video&&w.allSongs.size>=4).sort((x,y)=>minYear(x)-minYear(y));
+    for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++){const A=ws[i],B=ws[j];if(B.mergedInto||A.mergedInto)continue;
+      const o=overlap(A.allSongs,B.allSongs);const ratio=Math.min(A.allSongs.size,B.allSongs.size)/Math.max(A.allSongs.size,B.allSongs.size);
+      if(o>=.7&&ratio>=.7&&!A.live&&!B.live&&!A.comp&&!B.comp){B.mergedInto=A;A.eds.push(...B.eds);B.allSongs.forEach(x=>A.allSongs.add(x));A.formats=[...new Set([...A.formats,...B.formats])];if(!A.cover)A.cover=B.cover}}
+  }
+  for(let i=works.length-1;i>=0;i--)if(works[i].mergedInto){const w=works[i];const a=arts.get(w.ak);a.works.splice(a.works.indexOf(w),1);works.splice(i,1)}
+  // Kompilation/Live erkennen: mehr als die Hälfte der Songs stammt von früheren Werken desselben Künstlers
+  for(const a of arts.values())for(const w of a.works){if(!w.studio||w.allSongs.size<5)continue;const y=minYear(w);
+    const prev=new Set();a.works.forEach(x=>{if(x!==w&&!x.video&&minYear(x)<y)x.allSongs.forEach(s=>prev.add(s))});
+    let n=0;w.allSongs.forEach(s=>{if(prev.has(s))n++});if(n/w.allSongs.size>=.5){w.comp=true;w.studio=false}}
   // Künstler mit vielen Werken: Jahr nur aus geprüfter Liste
   for(const a of arts.values()){a.nWorks=a.works.filter(w=>!w.video).length;if(a.nWorks>=8)a.works.forEach(w=>{if(!OVR.has(w.ak+'|'+w.tk))w.yearOk=0,w.yearPl=0})}
   works.forEach(w=>w.year=w.yearOk||w.yearPl);
@@ -460,7 +478,7 @@ function buildModel(){
   for(const w of works)titleSet.add(normTitle(w.title));for(const s of songs)titleSet.add(s.n);
   const wcount=new Map();
   for(const x of [...works.filter(w=>w.studio).map(w=>w.title),...songs.map(s=>s.title)]){const lg=titleLang(x);
-    for(const wd of new Set(x.split(/\s+/))){const c=wd.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');if(c.length>=4&&/^\p{L}+$/u.test(c)&&!STOP.has(c.toLowerCase())){const k=lg+'|'+c;wcount.set(k,(wcount.get(k)||0)+1)}}}
+    for(const wd of new Set(x.split(/\s+/))){if(/['’]/.test(wd))continue;const c=wd.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');if(c.length>=4&&/^\p{L}+$/u.test(c)&&!STOP.has(c.toLowerCase())){const k=lg+'|'+c;wcount.set(k,(wcount.get(k)||0)+1)}}}
   for(const [k,n] of wcount)if(n>=2){const [lg,c]=k.split('|');wordPool.push({c,lg})}
   // Konzerte
   const cons=DB.concerts.map(c=>{const raw=normArtist(c.a);const ak=CONCERT_MAP[raw]||raw;const y=+String(c.d).slice(0,4);
@@ -480,13 +498,17 @@ function okArtist(ak,ctx){return !ctx||(ctx.artistCount[ak]||0)<2}
 /* ============ Fragen-Generatoren ============ */
 // Frage: {cat,key,ak,q:{k,v},sub?:{k,v},opts:[{v,sub?,dec?}],ans:int,cover?,mode?,audio?,work?,con?,fact?}
 function finish(q,correct,wrongs){
+  const all=[correct,...wrongs];if(all.some(o=>!o||!String(o.v||'').trim())||new Set(all.map(o=>String(o.v).toLowerCase()+'|'+(o.sub||''))).size<all.length)return null;
   const opts=shuffle([correct,...wrongs]);q.opts=opts;q.ans=opts.indexOf(correct);return q;
 }
 function distinctBy(arr,f){const s=new Set();return arr.filter(x=>{const k=f(x);if(s.has(k))return false;s.add(k);return true})}
+const DUSE=new Map();
 function otherArtists(ak,n,level,pref){
   let pool=artistsFor(level==='profi'?'kenner':'locker').filter(a=>!related(a.key,ak));
   if(pref)pool=pref(pool)||pool;
-  return sample(pool,n);
+  const out=[];const items=pool.map(a=>({a,w:1/(1+(DUSE.get(a.key)||0)*2)}));
+  while(out.length<n&&items.length){const it=wpick(items);items.splice(items.indexOf(it),1);out.push(it.a);DUSE.set(it.a.key,(DUSE.get(it.a.key)||0)+1)}
+  return out;
 }
 const GEN={
 cover(p,ctx){
@@ -494,10 +516,10 @@ cover(p,ctx){
   const pool=M.works.filter(w=>w.cover&&(w.studio||w.single)&&!M.arts.get(w.ak).va&&okArtist(w.ak,ctx)&&artistsFor(lv).some(a=>a.key===w.ak)&&!ctx.used.has('cv:'+w.id));
   if(!pool.length)return null;
   const w=pick(pool);const art=M.arts.get(w.ak);
-  const mode=lv==='locker'?'artist':lv==='profi'?'album':(rnd()<.5?'artist':'album');
+  const mode=w.single||lv==='locker'?'artist':lv==='profi'?'album':(rnd()<.5?'artist':'album');
   const q={cat:'cover',key:'cv:'+w.id,ak:w.ak,cover:w.cover,work:w,mode};
   if(mode==='album'){
-    let same=distinctBy(art.works.filter(x=>x.id!==w.id&&(x.studio||x.single)&&normTitle(x.title)!==normTitle(w.title)),x=>normTitle(x.title));
+    let same=distinctBy(art.works.filter(x=>x.id!==w.id&&x.studio&&normTitle(x.title)!==normTitle(w.title)),x=>normTitle(x.title));
     let wr;
     if(same.length>=3)wr=sample(same,3).map(x=>({v:x.title}));
     else{const others=distinctBy(M.works.filter(x=>x.studio&&!related(x.ak,w.ak)&&normTitle(x.title)!==normTitle(w.title)),x=>normTitle(x.title));
@@ -511,8 +533,8 @@ cover(p,ctx){
 artist(p,ctx){
   const lv=p.level;const allowed=new Set(artistsFor(lv).map(a=>a.key));
   let pool=M.songs.filter(s=>s.solo&&allowed.has(s.ak)&&okArtist(s.ak,ctx)&&!ctx.used.has('ar:'+s.n));
-  if(lv==='locker'){const h=pool.filter(s=>s.hit);if(h.length>20)pool=h}
-  else if(lv==='kenner'){const h=pool.filter(s=>s.hit);if(h.length>20&&rnd()<.6)pool=h}
+  if(lv==='locker'){pool=pool.filter(s=>s.hit)}
+  else if(lv==='kenner'){const h=pool.filter(s=>s.hit);if(h.length>20&&rnd()<.8)pool=h}
   if(!pool.length)return null;
   const s=pick(pool);
   const wr=otherArtists(s.ak,3,lv,pl=>{const yr=s.w.year;if(lv!=='profi'||!yr)return null;const f=pl.filter(a=>a.works.some(w=>w.year&&Math.abs(w.year-yr)<=8));return f.length>=3?f:null})
@@ -523,7 +545,7 @@ artist(p,ctx){
 album(p,ctx){
   const lv=p.level;const allowed=new Set(artistsFor(lv).map(a=>a.key));
   let pool=M.songs.filter(s=>s.oneWork&&s.solo&&allowed.has(s.ak)&&okArtist(s.ak,ctx)&&!ctx.used.has('al:'+s.n));
-  if(lv!=='profi'){const h=pool.filter(s=>s.hit);if(h.length>20)pool=h}
+  if(lv==='locker')pool=pool.filter(s=>s.hit);else if(lv==='kenner'){const h=pool.filter(s=>s.hit);if(h.length>20&&rnd()<.8)pool=h}
   if(!pool.length)return null;
   for(let tries=0;tries<20;tries++){
     const s=pick(pool);const art=M.arts.get(s.ak);
@@ -575,14 +597,15 @@ title(p,ctx){
   if(lv!=='locker')for(const s of M.songs)if(allowed.has(s.ak)&&s.solo&&(lv==='profi'||s.hit))src.push({text:s.title,kind:'song',ak:s.ak,w:s.w});
   for(let tries=0;tries<40;tries++){
     const it=pick(src);if(!it||!okArtist(it.ak,ctx)||ctx.used.has('tc:'+it.text))continue;
-    const words=it.text.split(/\s+/);if(words.length<2||words.length>8)continue;
+    const words=it.text.split(/\s+/);if(words.length<2||words.length>8||/\d|\b[IVX]{1,4}\b/.test(it.text))continue;
     const an=normArtist(M.arts.get(it.ak).name).split(' ');
-    const cands=words.map((wd,i)=>({i,wd,c:wd.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'')})).filter(x=>x.c.length>=4&&/^\p{L}+$/u.test(x.c)&&!STOP.has(x.c.toLowerCase())&&!an.includes(deacc(x.c.toLowerCase())));
+    const cands=words.map((wd,i)=>({i,wd,c:wd.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'')})).filter(x=>!/['’]/.test(x.wd)&&x.c.length>=4&&/^\p{L}+$/u.test(x.c)&&!STOP.has(x.c.toLowerCase())&&!an.includes(deacc(x.c.toLowerCase())));
     if(!cands.length)continue;
     const b=pick(cands);const up=b.c[0]===b.c[0].toUpperCase();
     const lg=titleLang(it.text);const pool=M.wordPool.filter(o=>o.lg===lg).map(o=>o.c).filter(x=>Math.abs(x.length-b.c.length)<=2&&x.toLowerCase()!==b.c.toLowerCase()&&(x[0]===x[0].toUpperCase())===up&&!it.text.toLowerCase().includes(x.toLowerCase()));
+    const own=new Set();M.arts.get(it.ak).works.forEach(w=>w.title.split(/\s+/).forEach(x=>own.add(x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,''))));M.songs.forEach(s2=>{if(s2.ak===it.ak)s2.title.split(/\s+/).forEach(x=>own.add(x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'')))});
     const wr=[];
-    for(const x of shuffle(pool)){const alt=words.slice();alt[b.i]=b.wd.replace(b.c,x);if(M.titleSet.has(normSong(alt.join(' '))))continue;wr.push(x);if(wr.length===3)break}
+    for(const x of [...shuffle(pool.filter(x=>own.has(x))),...shuffle(pool.filter(x=>!own.has(x)))]){const alt=words.slice();alt[b.i]=b.wd.replace(b.c,x);if(M.titleSet.has(normSong(alt.join(' '))))continue;wr.push(x);if(wr.length===3)break}
     if(wr.length<3)continue;
     const disp=words.map((wd,i)=>i===b.i?wd.replace(b.c,'\u0000'):wd).join(' ');
     return finish({cat:'title',key:'tc:'+it.text,ak:it.ak,q:{k:it.kind==='album'?'q_title_album':'q_title_song'},gap:disp,full:it.text,sub:{k:'sub_artist',v:{a:M.arts.get(it.ak).name}},work:it.w},{v:b.c},wr.map(v=>({v})));
@@ -597,8 +620,10 @@ intruder(p,ctx){
     const real=distinctBy(w.tracks.filter(t=>{const n=normSong(t);return n.length>=3&&!GENERIC.test(n)}),normSong);
     if(real.length<3)continue;
     const notOn=s=>!w.eds.some(e=>(e.tr||[]).some(x=>normSong(x)===s.n))&&!w.allSongs.has(s.n)&&normTitle(s.title)!==normTitle(w.title);
-    let cand=lv!=='locker'?M.songs.filter(s=>s.ak===w.ak&&s.w.id!==w.id&&notOn(s)):[];
-    if(cand.length<1){const dec=w.year?Math.floor(w.year/10):0;cand=M.songs.filter(s=>!related(s.ak,w.ak)&&notOn(s)&&(!dec||!s.w.year||Math.floor(s.w.year/10)===dec)&&s.hit)}
+    let cand=lv!=='locker'?M.songs.filter(s=>s.ak===w.ak&&s.w.id!==w.id&&notOn(s)&&(lv==='profi'||s.hit||rnd()<.3)):[];
+    if(!cand.length&&lv==='profi')continue;
+    if(!cand.length){const wy=w.year||minYear(w);if(wy>=9999)continue;const dec=Math.floor(wy/10);
+      cand=M.songs.filter(s=>s.hit&&!related(s.ak,w.ak)&&notOn(s)&&(()=>{const y=s.w.year||minYear(s.w);return y<9999&&Math.floor(y/10)===dec})())}
     if(!cand.length)continue;
     const intr=pick(cand);
     return finish({cat:'intruder',key:'in:'+w.id,ak:w.ak,q:{k:'q_intruder',v:{t:w.title}},sub:{k:'sub_artist',v:{a:w.artist}},work:w,intrFrom:intr.w},{v:intr.title},sample(real,3).map(v=>({v})));
@@ -609,6 +634,7 @@ opener(p,ctx){
   const lv=p.level;const allowed=new Set(artistsFor(lv).map(a=>a.key));
   const pool=M.works.filter(w=>{if(!w.studio||!allowed.has(w.ak)||w.tracks.length<5||ctx.used.has('op:'+w.id)||!okArtist(w.ak,ctx))return false;
     const f=normSong(w.tracks[0]);if(!f||GENERIC.test(f))return false;
+    if(lv!=='profi'&&!M.songs.some(s=>s.w===w&&s.hit))return false;
     return w.eds.every(e=>!e.tr||!e.tr.length||normSong(e.tr[0])===f)});
   if(!pool.length)return null;
   const w=pick(pool);const f=normSong(w.tracks[0]);
@@ -620,21 +646,22 @@ private(p,ctx){
   const variants=shuffle(['year','venue','seen','most','first','who','owns']);
   const seenArts=[...M.seen.keys()];
   for(const v of variants){
-    if(ctx.used.has('pv:'+v))continue;
+    if((v==='most'||v==='first'||v==='owns')&&ctx.used.has('pv:'+v))continue;
     const q={cat:'private',key:'pv:'+v};
     if(v==='year'||v==='venue'){
-      const ak=pick(seenArts);const list=M.seen.get(ak).slice().sort((a,b)=>a.d<b.d?-1:1);const c=list[0];
+      const ak=pick(seenArts.filter(a=>!ctx.used.has('pv:'+v+':'+a)));if(!ak)continue;q.key='pv:'+v+':'+ak;const list=M.seen.get(ak).slice().sort((a,b)=>a.d<b.d?-1:1);const c=list[0];
       if(v==='year'){
         const ys=new Set([c.y]);let g=0;while(ys.size<4&&g++<200){const y=c.y+(rnd()<.5?-1:1)*(2+Math.floor(rnd()*8));if(y>=1978&&y<=2026&&[...ys].every(z=>Math.abs(z-y)>=2))ys.add(y)}
         if(ys.size<4)continue;
         return finish(Object.assign(q,{ak,q:{k:list.length>1?'q_c_firstyear':'q_c_year',v:{p:COLLECTOR,a:c.name}},con:c}),{v:String(c.y)},[...ys].filter(y=>y!==c.y).map(y=>({v:String(y)})));
       }
-      const venues=distinctBy(M.cons.filter(x=>x.venue&&x.venue!==c.venue&&!x.venue.split(',')[1]?.includes(c.venue.split(',')[1]||'§§')),x=>x.venue);
+      if(!/,/.test(c.venue)||/\b(19|20)\d{2}\b/.test(c.venue))continue;
+      const venues=distinctBy(M.cons.filter(x=>x.venue&&/,/.test(x.venue)&&!/\b(19|20)\d{2}\b/.test(x.venue)&&x.venue!==c.venue&&!x.venue.split(',')[1]?.includes(c.venue.split(',')[1]||'§§')),x=>x.venue);
       if(venues.length<3||!c.venue)continue;
       return finish(Object.assign(q,{ak,q:{k:'q_c_venue',v:{p:COLLECTOR,a:c.name,y:c.y}},con:c}),{v:c.venue},sample(venues,3).map(x=>({v:x.venue})));
     }
     if(v==='seen'){
-      const c=pick(M.cons);const not=M.artList.filter(a=>a.nWorks>=3&&!M.seen.has(a.key)&&!related(a.key,c.ak));
+      const c=pick(M.cons.filter(x=>!ctx.used.has('pv:seen:'+x.ak)));if(!c)continue;q.key='pv:seen:'+c.ak;const not=M.artList.filter(a=>a.nWorks>=3&&!M.seen.has(a.key)&&!related(a.key,c.ak));
       if(not.length<3)continue;
       return finish(Object.assign(q,{ak:c.ak,q:{k:'q_c_seen',v:{p:COLLECTOR}},con:c}),{v:c.name},sample(not,3).map(a=>({v:a.name})));
     }
@@ -649,7 +676,7 @@ private(p,ctx){
       return finish(Object.assign(q,{ak:c.ak,q:{k:'q_c_first',v:{p:COLLECTOR}},con:c}),{v:c.name,sub:String(c.y)},sample(later,3).map(x=>({v:x.name,sub:String(x.y)})));
     }
     if(v==='who'){
-      const byVenueYear=M.cons.filter(c=>c.venue);const c=pick(byVenueYear);
+      const byVenueYear=M.cons.filter(c=>c.venue&&!/\b(19|20)\d{2}\b/.test(c.venue)&&!ctx.used.has('pv:who:'+c.ak+c.y));const c=pick(byVenueYear);if(!c)continue;q.key='pv:who:'+c.ak+c.y;
       const others=distinctBy(M.cons.filter(x=>x.ak!==c.ak&&!M.cons.some(z=>z.ak===x.ak&&z.venue===c.venue&&z.y===c.y)),x=>x.ak);
       if(others.length<3)continue;
       return finish(Object.assign(q,{ak:c.ak,q:{k:'q_c_who',v:{p:COLLECTOR,y:c.y}},sub:{k:'sub_venue',v:{v:c.venue}},con:c}),{v:c.name},sample(others,3).map(x=>({v:x.name})));
@@ -730,6 +757,8 @@ function confetti(n=140){if(RM.matches)return;const c=$('#fx'),x=c.getContext('2
 
 /* ============ Spielzustand ============ */
 let G=null; // serialisierbarer Spielstand
+let EPOCH=0;
+function later(fn,ms){const e=EPOCH;return setTimeout(()=>{if(e===EPOCH&&G)fn()},ms)}
 let CUR=null; // aktuelle Render-Funktion
 let Q=null;   // aktuelle Frage (nicht gespeichert)
 let QS=null;  // Zustand der Frageanzeige
@@ -744,7 +773,7 @@ function updateTop(){if(!G||!G.players){topInfo('');return}
   if(G.mode==='survival')topInfo(tp('lives')+': '+'❤️'.repeat(G.players[0].lives));
   else if(G.mode==='daily')topInfo(tr('m_daily')+' · '+(G.qn+1)+'/10');
   else if(G.finale)topInfo(tp('finale'));else topInfo(tp('round',{r:Math.min(G.round+1,G.rounds),n:G.rounds}))}
-function scoreChips(active){if(!G||G.players.length<2)return'';return '<div class="scores" aria-label="'+esc(tp('scoreboard'))+'">'+G.players.map((p,i)=>`<div class="chip${i===active?' on':''}" style="--pc:${p.color}"><span class="av" aria-hidden="true">${p.emoji}</span><span class="nm">${esc(p.name)}</span><span>${fmtNum(p.score)}</span></div>`).join('')+'</div>'}
+function scoreChips(active){if(!G||G.players.length<2)return'';return '<div class="scores" role="group" aria-label="'+esc(tp('scoreboard'))+'">'+G.players.map((p,i)=>`<div class="chip${i===active?' on':''}" style="--pc:${p.color}"><span class="av" aria-hidden="true">${p.emoji}</span><span class="nm">${esc(p.name)}</span><span>${fmtNum(p.score)}</span></div>`).join('')+'</div>'}
 
 /* ============ Startbildschirm ============ */
 function screenStart(){
@@ -790,7 +819,7 @@ function screenSetup(){
   topInfo(tp('setup'));render(drawSetup);
 }
 function seg(id,cur,opts){return `<div class="seg" role="group" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
-function estMin(len,n){const L=LENGTHS[len];return Math.round(((L.q+L.f)*n*45)/60)}
+function estMin(len,n){const L=LENGTHS[len];return Math.round(((L.q+L.f)*n*(n>1?55:40))/60)}
 function drawSetup(){
   const S=SETUP;const n=S.players.length;
   app.innerHTML=`<h2>${t('setup')}</h2>
@@ -845,15 +874,15 @@ function screenSolo(){
     <label class="lbl">${t('level')}</label>${seg('sLv',SOLO.level,[['locker',t('lv_locker')],['kenner',t('lv_kenner')],['profi',t('lv_profi')]])}
     <label class="lbl">${t('length')}</label>${seg('sLen',SOLO.len,[['kurz',t('len_kurz')],['normal',t('len_normal')],['lang',t('len_lang')]])}</div>
     <div class="card"><h3>🎯 ${t('m_classic')}</h3><p class="muted">${t('m_classic_d',{q:LENGTHS[SOLO.len].q+LENGTHS[SOLO.len].f})} ${t('hs',{n:getHs(hsKey('classic',SOLO.len,SOLO.level))})}</p><button class="btn" id="mC">▶ ${t('m_classic')}</button></div>
-    <div class="card"><h3>❤️ ${t('m_survival')}</h3><p class="muted">${t('m_survival_d')} ${t('hs',{n:getHs(hsKey('survival'))})}</p><button class="btn" id="mS" style="background:var(--a)">▶ ${t('m_survival')}</button></div>
-    <div class="card"><h3>📆 ${t('m_daily')}</h3><p class="muted">${t('m_daily_d')}${daily.d===todayKey()?' '+t('dailyDone',{s:daily.s}):''}</p><button class="btn" id="mD" style="background:var(--c)">▶ ${t('m_daily')}</button></div>
+    <div class="card"><h3>❤️ ${t('m_survival')}</h3><p class="muted">${t('m_survival_d')} ${t('hs',{n:getHs(hsKey('survival',SOLO.level))})}</p><button class="btn" id="mS" style="background:var(--a)">▶ ${t('m_survival')}</button></div>
+    <div class="card"><h3>📆 ${t('m_daily')}</h3><p class="muted">${t('m_daily_d')}${daily.d===todayKey()?' '+t('dailyDone',{s:daily.s}):''}</p>${daily.d===todayKey()?`<p style="font-size:1.5rem">${(daily.r||[]).map(x=>x?'🟩':'🟥').join('')}</p><p class="muted">${t('dailyLocked')}</p>`:`<button class="btn" id="mD" style="background:var(--c)">▶ ${t('m_daily')}</button>`}</div>
     <button class="btn ghost" id="bBack">${t('back')}</button>`;
     $('#sNm').oninput=e=>SOLO.name=e.target.value;$('#sEm').onclick=e=>{SOLO.emoji=EMOJIS[(EMOJIS.indexOf(SOLO.emoji)+1)%EMOJIS.length];e.target.textContent=SOLO.emoji};
     bindSeg('sLv',v=>{SOLO.level=v;rerender()});bindSeg('sLen',v=>{SOLO.len=v;rerender()});
     const pl=()=>[{name:SOLO.name.trim()||tp('playerN',{n:1}),color:PCOLORS[0],emoji:SOLO.emoji,level:SOLO.level,collector:false}];
     $('#mC').onclick=()=>startGame('classic',{...defaultSettings(),len:SOLO.len},pl());
-    $('#mS').onclick=()=>startGame('survival',{...defaultSettings(),len:'normal'},pl().map(p=>({...p,level:'locker'})));
-    $('#mD').onclick=()=>startGame('daily',{...defaultSettings(),len:'normal',audio:false},pl().map(p=>({...p,level:'kenner'})));
+    $('#mS').onclick=()=>startGame('survival',{...defaultSettings(),len:'normal',startLevel:SOLO.level},pl());
+    if($('#mD'))$('#mD').onclick=()=>startGame('daily',{...defaultSettings(),len:'normal',audio:false},pl().map(p=>({...p,level:'kenner'})));
     $('#bBack').onclick=screenStart;
   });
 }
@@ -906,16 +935,16 @@ function spin(next){
   render(()=>{app.innerHTML=`${scoreChips(-1)}<h2 data-focus>${G.finale?t('finale'):tp('spinning')}</h2><div class="slot" id="slot" aria-hidden="true"><div><div class="ic">${CATS[c].ic}</div><div class="nm">${catLabel(c)}</div></div></div>`});
   const slot=$('#slot');
   const done=()=>{slot.innerHTML=`<div class="pop"><div class="ic">${CATS[c].ic}</div><div class="nm">${catLabel(c)}</div></div>`;slot.style.borderColor=CATS[c].col;
-    say(tp('catIs',{c:tp('c_'+c)}));setTimeout(next,RM.matches?900:1100)};
+    say(tp('catIs',{c:tp('c_'+c)}));later(next,RM.matches?900:1100)};
   if(RM.matches)return done();
   let i=0,steps=14;(function tick(){const k=items[i++%items.length];slot.innerHTML=`<div><div class="ic">${CATS[k].ic}</div><div class="nm">${catLabel(k)}</div></div>`;SFX.click();
-    if(i<steps)setTimeout(tick,50+i*12);else done()})();
+    if(i<steps)later(tick,50+i*12);else done()})();
 }
 async function handover(){
   updateTop();
   const p=G.players[G.turn];
   render(()=>{app.innerHTML=`${scoreChips(G.turn)}<p class="muted" role="status">${t('loadingQ')}</p>`},{focus:false});
-  Q=await makeQuestion(G.cat,p);
+  const ep=EPOCH;Q=await makeQuestion(G.cat,p);if(ep!==EPOCH||!G)return;
   if(!Q){app.innerHTML=`<p>${t('noData')}</p>`;return}
   G.used.push(Q.key);if(Q.ak)G.artistCount[Q.ak]=(G.artistCount[Q.ak]||0)+1;save();
   if(G.players.length===1)return askQuestion({});
@@ -940,13 +969,13 @@ function askQuestion(opt){
   const p=opt.steal?opt.stealer:G.players[G.turn];
   QS={p,opt,sel:null,locked:false,gone:new Set(opt.gone||[]),wrongPick:opt.wrongPick,t0:performance.now(),paused:0,pauseAt:0,coverP:0,said10:false,
       limit:(G.settings.timer||0)*1000,answeredAt:null};
-  if(opt.steal)QS.coverP=opt.coverP||0;
+  if(opt.steal){QS.coverP=opt.coverP||0;QS.noRead=true;if(QS.limit)QS.limit=15000}
   render(drawQuestion);
   startLoop();
 }
 function optLabel(o){return o.dec?esc(tp('decade',{d:o.dec})):esc(o.v)}
 function qText(){
-  if(Q.cat==='title'){const parts=esc(Q.gap).split('\u0000');return `${t(Q.q.k)}<br><span class="ttl" translate="no">${quote(parts[0]+`<span class="blank" aria-label="${esc(tp('blank'))}">&nbsp;</span>`+parts[1])}</span>`}
+  if(Q.cat==='title'){const parts=esc(Q.gap).split('\u0000');return `${t(Q.q.k)}<br><span class="ttl" translate="no">${quote(parts[0]+`<span class="blank" role="img" aria-label="${esc(tp('blank'))}">&nbsp;?&nbsp;</span>`+parts[1])}</span>`}
   return t(Q.q.k,Q.q.v||{});
 }
 function drawQuestion(){
@@ -963,7 +992,7 @@ function drawQuestion(){
   <div class="readbar" aria-hidden="true"><i id="rb"></i></div>
   <div class="opts" role="group" aria-labelledby="qh">${Q.opts.map((o,i)=>{
     const gone=QS.gone.has(i)||QS.wrongPick===i;
-    return `<button class="opt${gone?' gone':''}${QS.sel===i?' sel':''}" style="--oc:${cols[i]}" data-i="${i}" data-sel="${esc(tp('chosen'))}" ${gone?'disabled aria-disabled="true"':''} aria-pressed="${QS.sel===i}">
+    return `<button class="opt${gone?' gone':''}${QS.sel===i?' sel':''}" style="--oc:${cols[i]}" data-i="${i}" data-sel="${esc(tp('chosen'))}" data-ok="${esc(tp('okBadge'))}" ${gone?'disabled aria-disabled="true"':''} aria-pressed="${QS.sel===i}">
      <span class="sh" aria-hidden="true">${shapes[i]}<b>${letters[i]}</b></span><span class="tx"><span class="sr">${letters[i]}: </span><span translate="no">${optLabel(o)}</span>${o.sub?`<span class="ar">${esc(o.sub)}</span>`:''}${gone?` <span class="sr">(${esc(tp('gone'))})</span>`:''}</span></button>`}).join('')}</div>
   <div class="tools"><div class="timer" id="tm" aria-hidden="true"><svg viewBox="0 0 40 40"><g class="rec"><circle cx="20" cy="20" r="18" fill="#111"/><circle cx="20" cy="20" r="13" fill="none" stroke="#333" stroke-width="1"/><circle cx="20" cy="20" r="9" fill="none" stroke="#333" stroke-width="1"/><circle cx="20" cy="20" r="5" fill="${p.color}"/></g>
     <circle id="tring" cx="20" cy="20" r="18" fill="none" stroke="var(--neon2)" stroke-width="3" stroke-dasharray="113.1" stroke-dashoffset="0" transform="rotate(-90 20 20)"/></svg><span id="tt"></span></div>
@@ -983,19 +1012,19 @@ function stopAudio(){if(AUD){AUD.pause();QS&&(QS.playing=false)}}
 function useJoker(){const p=QS.p;if(!p.joker||QS.locked)return;p.joker=false;
   const wrong=[0,1,2,3].filter(i=>i!==Q.ans&&!QS.gone.has(i));sample(wrong,2).forEach(i=>QS.gone.add(i));
   if(QS.sel!=null&&QS.gone.has(QS.sel))QS.sel=null;save();CUR();say(tp('joker'))}
-function choose(i){if(QS.locked||QS.gone.has(i)||QS.wrongPick===i||QS.paused)return;
+function choose(i){if(QS.locked||QS.gone.has(i)||QS.wrongPick===i||QS.pauseAt)return;
   QS.sel=i;SFX.click();
   app.querySelectorAll('.opt').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
   clearTimeout(QS.commitT);QS.commitT=setTimeout(()=>commit(i),COMMIT_MS)}
 function elapsed(){return (QS.pauseAt||performance.now())-QS.t0-QS.paused}
 function startLoop(){cancelAnimationFrame(timerH);let lastSec=-1;
   const loop=()=>{if(!QS||QS.locked)return;const e=elapsed();
-    const rb=$('#rb');if(rb)rb.style.width=Math.min(100,e/READ_MS*100)+'%';
+    const RD=QS.noRead?0:READ_MS;const rb=$('#rb');if(rb)rb.style.width=(RD?Math.min(100,e/RD*100):100)+'%';
     if(Q.cover&&!QS.opt.steal){QS.coverP=Math.min(1,e/COVER_MS);drawCover()}
     const tt=$('#tt'),ring=$('#tring'),tm=$('#tm');
-    if(e<READ_MS){if(tt)tt.textContent=tp('read')}
+    if(e<RD){if(tt)tt.textContent=tp('read')}
     else if(!QS.limit){if(tt)tt.textContent=tp('noLimit');if(tm)tm.classList.add('spin')}
-    else{const left=Math.max(0,QS.limit-(e-READ_MS));const s=Math.ceil(left/1000);
+    else{const left=Math.max(0,QS.limit-(e-RD));const s=Math.ceil(left/1000);
       if(tt)tt.textContent=tp('sec',{n:s});if(ring)ring.setAttribute('stroke-dashoffset',String(113.1*(1-left/QS.limit)));if(tm)tm.classList.add('spin');
       if(s!==lastSec){lastSec=s;if(s<=5&&s>0)SFX.tick();if(s===10&&!QS.said10){QS.said10=true;say(tp('left10'))}}
       if(left<=0){return commit(QS.sel)}}
@@ -1028,17 +1057,31 @@ function commit(i){
   say((ok?tp('right'):(i==null?tp('timeout'):tp('wrong')))+'. '+tp('correctIs',{x:Q.opts[Q.ans].dec?tp('decade',{d:Q.opts[Q.ans].dec}):Q.opts[Q.ans].v}),true);
   // Klau-Chance?
   if(!ok&&!o.steal&&!o.practice&&G.mode==='multi'){
-    const st=nextStealer(p);
-    if(st){const gone=[...QS.gone];const main=res;
-      setTimeout(()=>readyScreen(st,'steal',()=>askQuestion({steal:true,stealer:st,gone,wrongPick:i,main,coverP:cp}),t('stealInfo',{name:p.name})),900);
-      highlight(i);return}
+    const order=stealOrder(p);
+    if(order.length){const gone=[...QS.gone];highlight(i);
+      later(()=>offerSteal(order,0,{gone,wrongPick:i,main:res,coverP:cp,victim:p}),900);return}
   }
   highlight(i);
-  setTimeout(()=>reveal(o.steal?o.main:res,o.steal?res:null),900);
+  later(()=>reveal(o.steal?o.main:res,o.steal?res:null),900);
+}
+function offerSteal(order,k,ctx){
+  if(k>=order.length)return reveal(ctx.main,null);
+  const st=order[k];
+  render(()=>{
+    app.innerHTML=`${scoreChips(G.players.indexOf(st))}<div class="hand" style="--pc:${st.color}"><div class="emo" aria-hidden="true">${st.emoji}</div>
+    <h2>${t('stealFor',{name:st.name})}</h2><p>${t('stealInfo',{name:ctx.victim.name})}</p>
+    <p><span class="catpill" style="--cc:${CATS[Q.cat].col}">${CATS[Q.cat].ic} ${catLabel(Q.cat)}</span></p>
+    <button class="btn big stealbtn" id="bSteal" aria-disabled="true"><span class="emo2" aria-hidden="true">${st.emoji}</span> ▲ ${t('stealYes',{name:st.name})}</button>
+    <button class="btn ghost stealbtn" id="bPass" aria-disabled="true">● ${t('stealPass',{name:st.name})}</button></div>`;
+    const bs=$('#bSteal'),bp=$('#bPass');
+    later(()=>{bs.setAttribute('aria-disabled','false');bp.setAttribute('aria-disabled','false')},READY_MS);
+    bs.onclick=()=>{if(bs.getAttribute('aria-disabled')==='true')return;askQuestion({steal:true,stealer:st,gone:ctx.gone,wrongPick:ctx.wrongPick,main:ctx.main,coverP:ctx.coverP})};
+    bp.onclick=()=>{if(bp.getAttribute('aria-disabled')==='true')return;say(tp('passed',{name:st.name}));offerSteal(order,k+1,ctx)};
+  });
 }
 function highlight(i){app.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.i;if(k===Q.ans)b.classList.add('right');else if(k===i)b.classList.add('wrong')})}
-function nextStealer(p){const n=G.players.length;const idx=G.players.indexOf(p);
-  for(let k=1;k<n;k++){const c=G.players[(idx+k+G.stealRot)%n];if(c===p)continue;if(Q.cat==='private'&&c.collector)continue;return c}return null}
+function stealOrder(p){const n=G.players.length;const idx=G.players.indexOf(p);const out=[];
+  for(let k=0;k<n;k++){const c=G.players[(idx+1+k+G.stealRot)%n];if(c===p||out.includes(c))continue;if(Q.cat==='private'&&c.collector)continue;out.push(c)}return out}
 function bumpStat(p,c,ok){const s=p.stats[c]||(p.stats[c]=[0,0]);s[1]++;if(ok)s[0]++}
 
 /* ============ Auflösung ============ */
@@ -1065,13 +1108,13 @@ function reveal(main,steal){
       return `<div class="res ${cls} pop"><span class="ico" aria-hidden="true">${ic}</span><span>${G.players.length>1&&!isSteal?esc(who.name)+(LANG==='fr'?N+': ':': '):''}${txt}</span></div>`};
     const pts=[...main.pts,...(steal?steal.pts:[])];
     app.innerHTML=`${o.practice?'':scoreChips(G.turn)}
-    <h2 data-focus class="sr">${t('correctIs',{x:''})}</h2>
+    <h2 data-focus class="sr">${main.ok?t('right'):(main.timeout?t('timeout'):t('wrong'))} ${t('correctIs',{x:ans.dec?tp('decade',{d:ans.dec}):ans.v})}</h2>
     ${res(main,p,false)}${steal?res(steal,QS.p,true):''}
     <div class="card rv">${cover?`<img src="${esc(cover)}" alt="${esc(w?w.title+' – '+w.artist:'')}" loading="eager">`:''}
      <div class="txt"><p class="pts">${t('correctIs',{x:''})}<br><span style="font-size:1.4rem" translate="no">${ans.dec?esc(tp('decade',{d:ans.dec})):esc(ans.v)}</span>${ans.sub?` <span class="muted">(${esc(ans.sub)})</span>`:''}</p>
      ${!main.ok&&main.pick!=null?`<p class="muted">${t('yourAns',{x:''})} <s translate="no">${optLabel(Q.opts[main.pick])}</s></p>`:''}
      ${Q.cat==='title'?`<p translate="no">${quote(esc(Q.full))}</p>`:''}
-     ${w&&Q.cat!=='private'?`<p><b translate="no">${esc(w.title)}</b> – ${esc(w.artist)}</p>`:''}
+     ${w&&Q.cat!=='private'?(ans.v===w.title?`<p>${esc(w.artist)}</p>`:`<p><b translate="no">${esc(w.title)}</b> – ${esc(w.artist)}</p>`):''}
      ${pts.length?`<ul class="pts">${pts.map(([k,v])=>`<li>+${fmtNum(v)} ${t(k)}</li>`).join('')}</ul>`:''}
      ${main.ok&&p.streak>=3&&!o.practice?`<p class="pts">${t('onfire',{n:p.streak})}</p>`:''}</div></div>
     <div class="fact">💡 ${factFor().join('<br>')}</div>
@@ -1081,7 +1124,7 @@ function reveal(main,steal){
   if(main.ok&&!o.practice&&(p.streak===3||G.finale))confetti(60);
 }
 function afterTurn(){
-  if(G.mode==='survival'){const p=G.players[0];G.qn++;if(p.correct>=10)p.level='profi';else if(p.correct>=5)p.level='kenner';if(p.lives<=0)return endGame();save();return nextRound()}
+  if(G.mode==='survival'){const p=G.players[0];G.qn++;const L=['locker','kenner','profi'];const base=L.indexOf(G.settings.startLevel||'locker');p.level=L[Math.min(2,base+(p.correct>=12?2:p.correct>=5?1:0))];if(p.lives<=0)return endGame();save();return nextRound()}
   if(G.mode==='daily'){G.dailyRes.push(G.lastOk?1:0);G.qn++;if(G.qn>=10)return endGame();save();return nextRound()}
   G.turn++;save();
   if(G.turn>=G.players.length){
@@ -1109,7 +1152,7 @@ function endGame(){
 function tiebreak(tied){
   const pool=M.works.filter(w=>w.studio&&w.yearOk&&w.year>=1960);const w=pick(pool);const guesses=[];
   const ask=k=>{const p=tied[k];
-    render(()=>{let val=1985;app.innerHTML=`<div class="hand" style="--pc:${p.color}"><div class="emo" aria-hidden="true">${p.emoji}</div><h2>${t('tiebreak')}</h2>
+    render(()=>{let val=1960+Math.floor(rnd()*50);app.innerHTML=`<div class="hand" style="--pc:${p.color}"><div class="emo" aria-hidden="true">${p.emoji}</div><h2>${t('tiebreak')}</h2>
       ${k===0?`<p>${t('tbInfo',{names:tied.map(x=>x.name).join(' & ')})}</p>`:''}
       <p class="qtext">${t('q_year',{t:w.title})}</p><p class="qsub">${t('sub_artist',{a:w.artist})}</p>
       <h3>${t('tbYour',{name:p.name})}</h3>
@@ -1127,16 +1170,16 @@ function tiebreak(tied){
 }
 function rankName(r){return r<.4?tp('rk1'):r<.65?tp('rk2'):r<.85?tp('rk3'):tp('rk4')}
 function podium(){
-  topInfo(G.mode==='multi'?tp('podium'):tp('result'));SFX.fan();confetti();
+  topInfo(G.mode==='multi'?tp('podium'):tp('result'));SFX.fan();confetti();if(G.players.some(p=>p.tbShared))later(()=>confetti(),1500);
   const sorted=G.players.slice().sort((a,b)=>(b.score-a.score)||((b.tbWin?1:0)-(a.tbWin?1:0)));
   const multi=G.mode==='multi';const w=sorted[0];
   let extra='';
   if(!multi){const p=w;const r=p.answered?p.correct/p.answered:0;
-    const key=G.mode==='classic'?hsKey('classic',G.settings.len,p.level):G.mode==='survival'?hsKey('survival'):null;
+    const key=G.mode==='classic'?hsKey('classic',G.settings.len,p.level):G.mode==='survival'?hsKey('survival',G.settings.startLevel||'locker'):null;
     const nw=key?setHs(key,p.score):false;
-    if(G.mode==='daily'){localStorage.setItem('jj_daily',JSON.stringify({d:G.daily,s:p.score}))}
+    if(G.mode==='daily'){localStorage.setItem('jj_daily',JSON.stringify({d:G.daily,s:p.score,r:G.dailyRes}))}
     extra=`<div class="card"><p class="qtext">${fmtNum(p.score)} ${t('points')}</p><p>${t('correctOf',{n:p.correct,m:p.answered})}</p>
-      ${G.mode!=='survival'?`<p class="pts">${t('yourRank',{r:rankName(r)})}</p>`:''}${nw?`<p class="pts">🏆 ${t('newHs')}</p>`:key?`<p>${t('hs',{n:getHs(key)})}</p>`:''}
+      ${G.mode!=='survival'?`<p class="pts">${t('yourRank',{r:rankName(r)})}</p>`:`<p class="pts">${t('survived',{n:p.correct})}</p><p>${t('lvlReached',{l:tp('lv_'+p.level)})}</p>`}${nw?`<p class="pts">🏆 ${t('newHs')}</p>`:key?`<p>${t('hs',{n:getHs(key)})}</p>`:''}
       ${G.mode==='daily'?`<p style="font-size:1.6rem" aria-label="${esc(tp('correctOf',{n:p.correct,m:p.answered}))}">${G.dailyRes.map(x=>x?'🟩':'🟥').join('')}</p><button class="btn" id="bShare">${t('share')}</button>`:''}</div>`;
   }
   render(()=>{
@@ -1147,8 +1190,8 @@ function podium(){
      <table class="sb"><thead><tr><th scope="col">${t('rank')}</th><th scope="col">${t('player')}</th><th scope="col" style="text-align:right">${t('points')}</th></tr></thead><tbody>
      ${sorted.map((p,i)=>{const bc=Object.entries(p.stats).filter(([,s])=>s[1]).sort((a,b)=>(b[1][0]/b[1][1])-(a[1][0]/a[1][1])||b[1][0]-a[1][0])[0];
        return `<tr><td>${i+1}.</td><td><span aria-hidden="true">${p.emoji}</span> ${esc(p.name)}<br><small class="muted">${[bc?t('bestCat',{c:tp('c_'+bc[0])}):'',p.best>1?t('bestStreak',{n:p.best}):''].filter(Boolean).join(' · ')}</small></td><td>${fmtNum(p.score)}</td></tr>`}).join('')}</tbody></table>`:extra}
-    <button class="btn big" id="bAgain">🔁 ${t('again')}</button><button class="btn ghost" id="bHome">${t('home')}</button>`;
-    $('#bAgain').onclick=()=>startGame(G.mode==='daily'?'classic':G.mode,G.settings,G.players.map(p=>({name:p.name,color:p.color,emoji:p.emoji,level:G.mode==='survival'?'locker':p.level,collector:p.collector})));
+    ${G.mode==='daily'?'':`<button class="btn big" id="bAgain">🔁 ${multi?t('again'):t('againSolo')}</button>`}<button class="btn ghost" id="bHome">${t('home')}</button>`;
+    if($('#bAgain'))$('#bAgain').onclick=()=>startGame(G.mode,G.settings,G.players.map(p=>({name:p.name,color:p.color,emoji:p.emoji,level:G.mode==='survival'?(G.settings.startLevel||'locker'):p.level,collector:p.collector})));
     $('#bHome').onclick=()=>{G=null;screenStart()};
     if($('#bShare'))$('#bShare').onclick=async()=>{const p=w;const txt=`Jukebox Jam · ${tp('m_daily')} ${G.daily}\n${G.dailyRes.map(x=>x?'🟩':'🟥').join('')}\n${p.correct}/10 · ${p.score}`;
       try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast(tp('copied'))}}catch(e){}};
@@ -1158,23 +1201,23 @@ function podium(){
 /* ============ Menü ============ */
 const dlg=$('#menu');
 function openMenu(){
-  const inGame=!!(G&&QS&&!QS.locked);pauseGame(true);
+  const inGame=!!(G&&QS&&!QS.locked&&CUR===drawQuestion);pauseGame(true);
   const theme=document.documentElement.dataset.theme;
-  dlg.innerHTML=`<h2 id="menuTitle">${G?t('paused'):t('menu')}</h2>
+  dlg.innerHTML=`<h2 id="menuTitle">${inGame?t('paused'):t('menu')}</h2>
    <button class="btn ok" id="mCont">▶ ${G?t('cont'):t('close')}</button>
    <div class="row" role="group" aria-label="${esc(tp('language'))}"><button class="btn ghost" id="mDe" lang="de" aria-pressed="${LANG==='de'}">${LANG==='de'?'✓ ':''}Deutsch</button><button class="btn ghost" id="mFr" lang="fr" aria-pressed="${LANG==='fr'}">${LANG==='fr'?'✓ ':''}Français</button></div>
    <button class="btn ghost" id="mSnd" aria-pressed="${SOUND}">🔊 ${t('sound')}: ${SOUND?t('on'):t('off')}</button>
-   <button class="btn ghost" id="mTh">🌓 ${t('theme')}</button>
+   <button class="btn ghost" id="mTh" aria-pressed="${theme==='light'}">🌓 ${t('theme')}</button>
    <button class="btn ghost" id="mRules">📖 ${t('rules')}</button>
    ${G?`<button class="btn" id="mQuit" style="background:var(--bad)">${t('quit')}</button>`:''}`;
   const close=()=>{dlg.close()};
   $('#mCont').onclick=close;
   $('#mDe').onclick=()=>{setLang('de');openMenu()};$('#mFr').onclick=()=>{setLang('fr');openMenu()};
   $('#mSnd').onclick=()=>{SOUND=!SOUND;localStorage.setItem('jj_sound',SOUND?'1':'0');openMenu()};
-  $('#mTh').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('jj_theme',n);$('meta[name=theme-color]').content=n==='dark'?'#1A0B2E':'#FFF8EC'};
+  $('#mTh').onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('jj_theme',n);$('meta[name=theme-color]').content=n==='dark'?'#1A0B2E':'#FFF8EC';openMenu()};
   $('#mRules').onclick=()=>{dlg.innerHTML=`<div class="intro">${['i1','i2','i3'].map(k=>`<h3>${t(k+'t')}</h3><ul>${tr(k).map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>`).join('')}</div><button class="btn ok" id="mBack">${t('back')}</button>`;$('#mBack').onclick=openMenu;$('#mBack').focus()};
   if($('#mQuit'))$('#mQuit').onclick=()=>{dlg.innerHTML=`<h2 id="menuTitle">${t('quit')}</h2><p>${t('quitQ')}</p><button class="btn" id="qY" style="background:var(--bad)">${t('yes')}</button><button class="btn ok" id="qN">${t('no')}</button>`;
-    $('#qN').onclick=openMenu;$('#qY').onclick=()=>{dlg.close();cancelAnimationFrame(timerH);stopAudio();if(QS)QS.locked=true;G=null;clearSave();screenStart()};$('#qN').focus()};
+    $('#qN').onclick=openMenu;$('#qY').onclick=()=>{EPOCH++;dlg.close();cancelAnimationFrame(timerH);stopAudio();if(QS)QS.locked=true;G=null;clearSave();screenStart()};$('#qN').focus()};
   if(!dlg.open)dlg.showModal();$('#mCont').focus();
 }
 dlg.addEventListener('close',()=>pauseGame(false));
