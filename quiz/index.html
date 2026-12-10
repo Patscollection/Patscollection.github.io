@@ -49,16 +49,16 @@ p{margin:.4rem 0}
 .stat{text-align:center;font-size:1rem;color:var(--muted)}
 /* Segment */
 .seg{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 .8rem}
-.seg button{flex:1 1 6rem;min-width:0;padding:.4rem .3rem!important;overflow-wrap:break-word;hyphens:auto;min-height:3rem;padding:.4rem .6rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);font-weight:700;font-size:1rem}
+.seg button{flex:1 1 6rem;font-size:.95rem!important;min-width:0;padding:.4rem .3rem!important;overflow-wrap:break-word;hyphens:auto;min-height:3rem;padding:.4rem .6rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);font-weight:700;font-size:1rem}
 .seg button[aria-pressed=true]{background:var(--b);border-color:#fff;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .seg button[aria-pressed=true]::before{content:"✓ "}
 label.lbl{display:block;font-weight:800;margin-top:.6rem}
 .pl{border-left:.6rem solid var(--pc);}
 .pl .top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.pl input[type=text]{flex:1 1 10rem;width:100%;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);padding:.4rem .8rem;font-size:1.15rem;min-width:0}
+.pl input[type=text]{order:3;flex:1 1 100%;width:100%;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2);padding:.4rem .8rem;font-size:1.15rem;min-width:0}
 .emoji{font-size:1.6rem;min-width:3.2rem;min-height:3rem;border-radius:.9rem;border:2px solid var(--border);background:var(--surface2)}
-.chk{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-weight:600}
-.chk input{width:1.6rem;height:1.6rem;accent-color:var(--b)}
+.chk{display:flex;align-items:center;gap:.6rem;min-height:3rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.chk input{flex:none;width:1.6rem;height:1.6rem;accent-color:var(--b)}
 details summary{min-height:3rem;display:flex;align-items:center;font-weight:800;cursor:pointer}
 /* Scorebar */
 .scores{display:flex;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 .6rem}
@@ -80,14 +80,17 @@ details summary{min-height:3rem;display:flex;align-items:center;font-weight:800;
 .slot .ic{font-size:3.4rem;line-height:1}.slot .nm{font-size:1.6rem;font-weight:900}
 /* Frage */
 .qhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:space-between}
-.qtext{font-size:1.5rem;font-weight:800;margin:.6rem 0 .2rem;outline:none}
+.qtext{font-size:1.5rem;font-weight:800;margin:.6rem 0 .2rem;outline:none;overflow-wrap:anywhere}
+.qsub,.hand h2,.hand p,.res span,.rv .txt,.fact{overflow-wrap:anywhere}
+.qhead .chip{flex:0 1 auto!important;min-width:0}
 .qsub{font-size:1.15rem;color:var(--muted);margin:0 0 .6rem}
 .ttl{font-style:normal}
 .blank{display:inline-block;min-width:4ch;border-bottom:.2em solid var(--neon2);margin:0 .1em}
 .media{display:flex;justify-content:center;margin:.4rem 0 .8rem}
 canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;border:3px solid var(--border);image-rendering:pixelated;background:#000}
-.opts{display:grid;grid-template-columns:1fr;gap:.6rem}
-@media (min-width:44rem){.opts{grid-template-columns:1fr 1fr}.chip{flex:1 1 0}}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.opt .tx{min-width:0;overflow-wrap:anywhere}
+@media (min-width:44rem){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{flex:1 1 0}}
 .opt{position:relative;display:flex;align-items:center;gap:.7rem;min-height:4rem;padding:.7rem 1rem;border-radius:1.1rem;border:3px solid transparent;background:var(--oc);color:#fff;font-size:1.25rem;font-weight:700;text-align:left;overflow-wrap:break-word}
 .opt .sh{flex:none;width:2.4rem;height:2.4rem;border-radius:.7rem;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:1.1rem;line-height:1}
 .opt .sh b{font-size:.8rem;display:block}
@@ -102,7 +105,9 @@ canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;bo
 .opt.wrong{opacity:.75;text-decoration:line-through}
 .opt[disabled]{cursor:default}
 .tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
-.timer{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.2rem}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-weight:800;font-size:1.2rem;min-width:0;max-width:100%}
+.timer span{overflow-wrap:anywhere;min-width:0}
+main{overflow-wrap:break-word}
 .timer svg{width:3.4rem;height:3.4rem}
 .rec{transform-origin:50% 50%}
 .spin .rec{animation:spin 2s linear infinite}
@@ -114,7 +119,7 @@ canvas.cover{width:min(70vw,16rem);height:min(70vw,16rem);border-radius:.8rem;bo
 .res.ok{background:var(--ok)}.res.bad{background:var(--bad)}.res.steal{background:var(--b)}
 .res .ico{font-size:2.2rem}
 .rv{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
-.rv img{width:8rem;height:8rem;object-fit:cover;border-radius:.6rem;border:2px solid var(--border);flex:none}
+.rv img{width:8rem;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:.6rem;border:2px solid var(--border);flex:none}
 .rv .txt{flex:1;min-width:min(12rem,100%)}
 .res span{min-width:0;overflow-wrap:break-word}
 .btn{flex-wrap:wrap;overflow-wrap:break-word}
@@ -318,16 +323,17 @@ function say(msg,assertive){const el=assertive?$('#alert'):$('#live');el.textCon
 /* ============ Datenregeln ============ */
 const ALIAS={'jeff lynne s elo':'electric light orchestra','elo':'electric light orchestra','manfred mann s earth band':'manfred mann s earthband','deutsch amerikanische freundschaft':'daf','ac dc':'ac dc'};
 function normArtist(a){a=deacc(String(a||'')).toLowerCase().replace(/['’]/g,'').replace(/^the\s+/,'').replace(/\s*&\s*/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();return ALIAS[a]||a}
-const EDITION_RE=/\s*[-–:,]?\s*(\(.*?\)|\[.*?\]|\d+(th|st|nd|rd)\s+anniversary.*|(super\s+)?deluxe\b.*|\d{4}\s+remaster(ed)?|remaster(ed)?(\s+\d{4})?|expanded(\s+edition)?|immersion\s+box.*|collector'?s\s+edition|limited\s+edition|special\s+edition|ltd\.?\s*disc|\bsacd\b|-?\s*the\s+dvd|anniversary\s+box|box\s+set)\s*$/i;
+const EDITION_RE=/\s*[-–:,]?\s*(\(.*?\)|\[.*?\]|\d+(th|st|nd|rd)\s+anniversary.*|(super\s+)?deluxe\b.*|\d{4}\s+remaster(ed)?|remaster(ed)?(\s+\d{4})?|expanded(\s+edition)?|immersion\s+box.*|collector'?s\s+edition|platin(i)?um\s+edition|limited\s+edition|special\s+edition|ltd\.?\s*disc|\bsacd\b|-?\s*the\s+dvd|anniversary\s+box|box\s+set)\s*$/i;
 function cleanTitle(t){t=String(t||'').trim();let prev;do{prev=t;t=t.replace(EDITION_RE,'').trim()}while(t!==prev&&t.length);return t||String(t)}
 function normTitle(t){return deacc(cleanTitle(t)).toLowerCase().replace(/['’]/g,'').replace(/\s*&\s*/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()}
 const SONG_JUNK=/\s*[-–]\s*(live|remaster(ed)?|demo|edit|single version|radio edit|mono|stereo|bonus|instrumental|acoustic|version).*$/i;
 function cleanSong(s){return String(s||'').replace(/\s*[\(\[].*?[\)\]]/g,'').replace(SONG_JUNK,'').trim()}
 function cleanTracks(tr,artist){if(!tr)return[];const pre=new RegExp('^\\s*'+String(artist||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[-–:]\\s*','i');
-  return tr.filter(x=>!/\*?bonus\s*track\*?|\bbonus\b/i.test(x)).map(x=>String(x).replace(/^\s*\d{1,2}\s*[-.)]\s*/,'').replace(pre,'').replace(/\*+/g,'').trim()).filter(Boolean)}
+  const numbered=tr.filter(x=>/^\s*\d{1,2}\s*[-.)]\s*\p{L}/u.test(x)).length>=tr.length*.6;
+  return tr.filter(x=>!/\*?bonus\s*track\*?|\bbonus\b/i.test(x)).map(x=>(numbered?String(x).replace(/^\s*\d{1,2}\s*[-.)]\s*(?=\p{L})/u,''):String(x)).replace(pre,'').replace(/\*+/g,'').trim()).filter(Boolean)}
 function normSong(s){return deacc(cleanSong(s)).toLowerCase().replace(/['’]/g,'').replace(/\s*&\s*/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()}
 const GENERIC=/^(intro|outro|untitled|interlude|medley|reprise|bonus|bonus track|hidden track|prelude|overture|jam|introduction|finale|coda|silence|instrumental|track \d+|\d+)$/;
-const COMP_RE=/\b(best|beste|classics|remix|livestock|best of|alive|symphony|golden greats|chartbusters|night the light|stone age|living after midnight|hot rocks|made in the shade|rarities|b-?sides|demos|outtakes|bonus|mothership|hell freezes over|seconds out|a little light music|classic albums|oh by the way|immersion|retrospective|compilation|selection|chronicles|definitive|the very best|ballads|love songs|mega|party|christmas|weihnacht|noel|no[eë]l|hits|1\+|greatest|hits|collection|anthology|gold|singles|essential|platinum|story|portrait|masters|backtracks|jewels|live|in concert|unplugged|remixes|ultimate|box set|sessions|tribute|years|classic diamonds|1\+|the very)\b|\d{4}\s*[-–]\s*\d{4}/i;
+const COMP_RE=/\b(best|beste|decade|classics|remix|livestock|best of|alive|symphony|golden greats|chartbusters|night the light|stone age|living after midnight|hot rocks|made in the shade|rarities|b-?sides|demos|outtakes|bonus|mothership|hell freezes over|seconds out|a little light music|classic albums|oh by the way|immersion|retrospective|compilation|selection|chronicles|definitive|the very best|ballads|love songs|mega|party|christmas|weihnacht|noel|no[eë]l|hits|1\+|greatest|hits|collection|anthology|gold|singles|essential|platinum|story|portrait|masters|backtracks|jewels|live|in concert|unplugged|remixes|ultimate|box set|sessions|tribute|years|classic diamonds|1\+|the very)\b|\d{4}\s*[-–]\s*\d{4}/i;
 const VA=new Set(['various artists','various','soundtrack','va','diverse','original soundtrack','ost']);
 const COVER_BLOCK=new Set(['all along the watchtower','hey joe','rockin all over the world','knockin on heavens door','with a little help from my friends','let s stick together','lets stick together','jealous guy','proud mary','johnny b goode','route 66','roll over beethoven','twist and shout','stand by me','superstition','the house of the rising sun','house of the rising sun','summertime','yesterday','imagine','light my fire','gloria','respect','unchained melody','blue suede shoes','hound dog','satisfaction','i cant get no satisfaction','money','dont let me be misunderstood','in the midnight hour','whole lotta love','johnny be goode','everyday','true love ways','its all over now','you really got me','california dreamin','black magic woman','oye como va','the first cut is the deepest','sailing','tainted love','be my baby','sweet home chicago','georgia on my mind','over the rainbow','white christmas','silent night','let it be']);
 const RELATED=[['bryan ferry','roxy music'],['peter gabriel','phil collins','genesis','mike and the mechanics','steve hackett'],['john lennon','paul mccartney','wings','paul mccartney and wings','george harrison','ringo starr','beatles'],['roger waters','david gilmour','pink floyd','nick mason','richard wright'],['alan parsons','alan parsons project','eric woolfson'],['mark knopfler','dire straits'],['ozzy osbourne','black sabbath','ozzy'],['ritchie blackmore','rainbow','deep purple','ian gillan','gillan','david coverdale','whitesnake','glenn hughes','blackmore s night','jon lord'],['midge ure','ultravox'],['joey tempest','europe'],['sting','police'],['phil lynott','thin lizzy','gary moore','scott gorham'],['freddie mercury','brian may','queen','roger taylor'],['robert plant','jimmy page','led zeppelin','page and plant'],['mick jagger','rolling stones','keith richards','ron wood'],['annie lennox','eurythmics','dave stewart','dave stewart and the spiritual cowboys'],['andy scott','sweet'],['steve walsh','kansas'],['don henley','glenn frey','eagles','joe walsh'],['lindsey buckingham','stevie nicks','fleetwood mac','christine mcvie'],['paul carrack','mike and the mechanics','squeeze','ace'],['bruce dickinson','iron maiden'],['dio','ronnie james dio','rainbow','black sabbath'],['ian anderson','jethro tull'],['roger hodgson','supertramp'],['paul rodgers','free','bad company','queen and paul rodgers'],['nick kershaw'],['udo lindenberg','udo lindenberg and das panikorchester'],['doro','warlock'],['jon anderson','yes','anderson bruford wakeman howe'],['marillion','fish'],['steve harley','cockney rebel','steve harley and cockney rebel'],['louis bertignac','telephone'],['ringo starr and his all starr band','ringo starr']];
@@ -564,7 +570,7 @@ album(p,ctx){
   if(lv==='locker'){const b=pool.filter(s=>s.big);pool=b.length>15?b:pool.filter(s=>s.hit)}else if(lv==='kenner'){const h=pool.filter(s=>s.hit);if(h.length>20&&rnd()<.8)pool=h}
   if(!pool.length)return null;
   for(let tries=0;tries<20;tries++){
-    const s=pick(pool);const art=M.arts.get(s.ak);
+    const s=pick(pool);if(s.n===normTitle(s.w.title))continue;const art=M.arts.get(s.ak);
     const cand=distinctBy(art.works.filter(w=>w.studio&&w.id!==s.w.id&&!w.allSongs.has(s.n)&&normTitle(w.title)!==normTitle(s.w.title)),w=>normTitle(w.title));
     let wr,sameArtist=true;
     if(lv==='profi'&&cand.length<3)continue;
@@ -930,7 +936,7 @@ function startGame(mode,settings,players){
 function hashStr(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function resumeGame(){rnd=Math.random;keepAwake();if(G.turn>=G.players.length){G.turn=0;nextRound()}else if(G.cat)handover();else nextRound()}
 async function practice(){
-  topInfo(tp('practice'));
+  topInfo('');
   const p=G.players[0];const real=G;
   G={...real,mode:'practice',players:[{...p,level:'locker'}],used:[],artistCount:{}};
   const q=await makeQuestion('artist',G.players[0]);
