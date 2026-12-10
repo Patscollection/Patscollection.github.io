@@ -1,5 +1,5 @@
 // PatCollection Service Worker: App offline verfügbar, Updates werden beim nächsten Start geladen
-const VERSION = 'patcollection-v10';
+const VERSION = 'patcollection-v11';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
