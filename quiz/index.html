@@ -180,7 +180,7 @@ const READ_MS=3000, COVER_MS=12000, COMMIT_MS=700, READY_MS=800;
 const N=' '; // schmales geschütztes Leerzeichen (FR)
 const T={de:{
  tagline:'Das Party-Quiz aus Patricks Plattensammlung',menu:'Menü',
- quick:'Schnell starten',setup:'Spiel einrichten',solo:'Solo spielen',rules:'Regeln',
+ quick:'Schnell starten (1 Spieler)',setup:'Spiel einrichten',solo:'Solo spielen',rules:'Regeln',
  resumeQ:'Ein Spiel ist noch offen. Fortsetzen?',resume:'Spiel fortsetzen',discard:'Verwerfen',
  stats:'{n} Tonträger · {c} Konzerte',loading:'Sammlung wird geladen …',
  srcLive:'Live-Daten aus der Sammlung',srcSnap:'Offline-Daten (Stand {d})',noData:'Die Sammlung konnte nicht geladen werden. Bitte später nochmals versuchen.',
@@ -236,7 +236,7 @@ const T={de:{
  thousands:'de-CH'
 },fr:{
  tagline:'Le quiz-party de la discothèque de Patrick',menu:'Menu',
- quick:'Partie rapide',setup:'Configurer la partie',solo:'Jouer en solo',rules:'Règles',
+ quick:'Partie rapide (1\u00A0joueur)',setup:'Configurer la partie',solo:'Jouer en solo',rules:'Règles',
  resumeQ:'Une partie est en cours.'+N+'La reprendre'+N+'?',resume:'Reprendre la partie',discard:'Abandonner',
  stats:'{n} disques · {c} concerts',loading:'Chargement de la collection…',
  srcLive:'Données en direct de la collection',srcSnap:'Données hors ligne (état au {d})',noData:'Impossible de charger la collection. Réessaie plus tard.',
@@ -814,7 +814,7 @@ function screenStart(){
     <p class="tag">${t('tagline')}</p>
     ${DB?`<p class="stat">${t('stats',{n:DB.albums.length,c:DB.concerts.length})}<br><small>${DB.source==='live'?t('srcLive'):t('srcSnap',{d:fmtDate(DB.date)})}</small></p>`:`<p class="stat" role="status">${t('loading')}</p>`}
     ${saved&&DB?`<div class="card"><p><b>${t('resumeQ')}</b></p><div class="row"><button class="btn ok" id="bRes">▶ ${t('resume')}</button><button class="btn ghost" id="bDis">${t('discard')}</button></div></div>`:''}
-    <button class="btn big" id="bQuick" ${DB?'':'aria-disabled="true"'}>🎉 ${t('quick')}</button>
+    <button class="btn big" id="bQuick" ${DB?'':'aria-disabled="true"'}>💿 ${t('quick')}</button>
     <div class="row"><button class="btn" id="bSetup" ${DB?'':'aria-disabled="true"'}>⚙️ ${t('setup')}</button><button class="btn" id="bSolo" style="background:var(--c)" ${DB?'':'aria-disabled="true"'}>🎧 ${t('solo')}</button></div>
     <button class="btn ghost" id="bRules">📖 ${t('rules')}</button>
     <div class="row" role="group" aria-label="${esc(tp('language'))}"><button class="btn ghost" id="bDe" aria-pressed="${LANG==='de'}" lang="de">${LANG==='de'?'✓ ':''}Deutsch</button><button class="btn ghost" id="bFr" aria-pressed="${LANG==='fr'}" lang="fr">${LANG==='fr'?'✓ ':''}Français</button></div>`;
